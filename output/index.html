@@ -1,23 +1,24 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#172033">
-  <title>Meu jogo 2D</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#172033">
+<title>Fábrica de Jogos — Protótipo</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <header><strong>AVENTURA 2D</strong><span id="score">Moedas: 0</span></header>
-    <canvas id="game" aria-label="Jogo de plataforma 2D"></canvas>
-    <section class="controls" aria-label="Controles">
-      <button id="left" aria-label="Esquerda">◀</button>
-      <button id="jump" aria-label="Pular">▲</button>
-      <button id="right" aria-label="Direita">▶</button>
-    </section>
-    <p id="message">Chegue até a bandeira e pegue as moedas!</p>
-  </main>
-  <script src="game.js"></script>
+<main>
+<header><strong>AVENTURA 2D</strong><span id="score">Moedas: 0</span></header>
+<canvas id="game" aria-label="Jogo de plataforma 2D"></canvas>
+<section class="controls" aria-label="Controles">
+<button id="left" aria-label="Esquerda">◀</button>
+<button id="jump" aria-label="Pular">▲</button>
+<button id="right" aria-label="Direita">▶</button>
+</section>
+<p id="message">Carregando fase...</p>
+</main>
+<script src="level-data.js"></script>
+<script src="game.js"></script>
 </body>
 </html>
