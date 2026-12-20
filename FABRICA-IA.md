@@ -1,20 +1,17 @@
-# Fábrica IA de Jogos
+# Fábrica automática de jogos
 
-Esta pasta/branch é independente do jogo original. A carcaça reutilizável fica em `output/`:
-- `index.html`
-- `style.css`
-- `game.js`
+A fábrica cria protótipos e variações de fases sem precisar de chave de API, conta paga ou serviço externo.
 
-O workflow `.github/workflows/ia-fabrica.yml` está programado para tentar trabalhar diariamente às 23h no horário de Brasília (02:00 UTC), além de permitir execução manual.
+## O que faz
+- Alterna entre cenários com plataformas, moedas e cores diferentes.
+- Atualiza os arquivos em `output/`.
+- Salva cada geração na branch `fabrica-ia-jogos`.
+- Pode ser executada manualmente ou diariamente às 23h de Brasília (02:00 UTC).
 
-## Ativação necessária
-Para a IA gerar melhorias de verdade, configure no GitHub:
-**Settings → Secrets and variables → Actions → New repository secret**
-- Nome: `OPENAI_API_KEY`
-- Valor: sua chave de API da OpenAI.
+## Executar
+No GitHub, abra **Actions → Fabrica Automatica de Jogos → Run workflow**.
 
-Não compartilhe essa chave no chat nem a coloque no código. O GitHub não fornece uma IA nem uma chave de API automaticamente. Sem esse secret, a rotina não chama a IA e mantém os arquivos iniciais.
+## Importante
+Esta versão é uma automação baseada em modelos e regras programadas. Ela não é uma IA generativa e não inventa código livremente. Não precisa de `OPENAI_API_KEY`.
 
-Depois, abra **Actions → Fabrica IA de Jogos → Run workflow**. A cada execução bem-sucedida, os arquivos gerados são salvos em `output/` por um commit na branch `fabrica-ia-jogos`.
-
-A IA está limitada a atualizar os três arquivos do protótipo web; ela não publica APK, não acessa outras ferramentas e não executa tarefas fora deste repositório.
+O jogo é web (HTML/CSS/JavaScript), não APK. Abra `output/index.html` em um navegador ou hospede os arquivos para testar no celular.
