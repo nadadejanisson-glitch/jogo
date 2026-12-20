@@ -1,0 +1,1 @@
+Fábrica automática ativada por commit em 2026-12-20. Esta automação gera variações determinísticas de fases; não é IA generativa.
