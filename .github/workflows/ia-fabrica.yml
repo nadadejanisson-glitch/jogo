@@ -1,6 +1,10 @@
 name: Fabrica Automatica de Jogos
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ia-fabrica.yml"
   workflow_dispatch:
   schedule:
     - cron: "0 2 * * *"
