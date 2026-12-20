@@ -1,0 +1,35 @@
+name: Build Android APK (Godot)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "godot/**"
+      - ".github/workflows/build-android.yml"
+
+jobs:
+  android:
+    name: Exportar APK Android
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@v4
+
+      - name: Importar recursos do Godot
+        run: godot --headless --path godot --editor --quit
+
+      - name: Gerar APK Android de teste
+        run: |
+          mkdir -p godot/build
+          godot --headless --path godot --export-debug "Android" godot/build/Guerreiro-da-Espada-Azul-debug.apk
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Guerreiro-da-Espada-Azul-Android
+          path: godot/build/Guerreiro-da-Espada-Azul-debug.apk
+          if-no-files-found: error
+          retention-days: 14
