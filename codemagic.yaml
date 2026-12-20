@@ -1,0 +1,55 @@
+workflows:
+  guerreiro-android:
+    name: Guerreiro da Espada Azul - Android
+    max_build_duration: 90
+    instance_type: mac_mini_m2
+    working_directory: novo_jogo
+    environment:
+      xcode: latest
+      vars:
+        GODOT_VERSION: "4.4.1"
+        ANDROID_API_LEVEL: "35"
+        ANDROID_BUILD_TOOLS: "35.0.0"
+    scripts:
+      - name: Preparar SDK Android
+        script: |
+          set -e
+          export ANDROID_HOME="$ANDROID_SDK_ROOT"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          fi
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-${ANDROID_API_LEVEL}" "build-tools;${ANDROID_BUILD_TOOLS}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$CM_ENV"
+      - name: Baixar Godot e templates de exportação
+        script: |
+          set -e
+          curl -L --fail --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          GODOT_BIN="$(find /tmp/godot -path '*/Contents/MacOS/Godot' -type f | head -n 1)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$CM_ENV"
+          curl -L --fail --retry 3 -o /tmp/godot-templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          mkdir -p "$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          cp -R /tmp/godot-templates/templates/. "$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable/"
+      - name: Preparar assinatura de depuração
+        script: |
+          set -e
+          mkdir -p "$HOME/.android" build
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          sed -i '' "s|/home/runner/.android/debug.keystore|$HOME/.android/debug.keystore|g" export_presets.cfg
+      - name: Validar projeto Godot
+        script: |
+          set -e
+          "$GODOT_BIN" --headless --editor --path . --quit
+      - name: Exportar APK Android
+        script: |
+          set -e
+          "$GODOT_BIN" --headless --path . --export-debug "Android" "build/Guerreiro-da-Espada-Azul-debug.apk"
+          test -s "build/Guerreiro-da-Espada-Azul-debug.apk"
+    artifacts:
+      - build/*.apk
