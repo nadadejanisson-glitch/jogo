@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172554">
+  <title>Aventura Arcade</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">UM JOGO DE PLATAFORMA</p>
+        <h1>Aventura Arcade</h1>
+      </div>
+      <div class="score-panel" aria-live="polite">
+        <span>MOEDAS</span>
+        <strong id="score">0</strong>
+      </div>
+    </header>
+
+    <section class="game-card" aria-label="Área do jogo">
+      <canvas id="game" width="900" height="500" aria-label="Jogo de plataforma 2D"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="overlay-box">
+          <p class="eyebrow">PRONTO PARA A AVENTURA?</p>
+          <h2 id="overlay-title">Vamos jogar!</h2>
+          <p id="overlay-message">Pule pelas plataformas, pegue as moedas e chegue até a bandeira.</p>
+          <button id="start-button" class="primary-button">Começar</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="touch-controls" aria-label="Controles do jogo">
+      <button class="control-button" id="left-button" aria-label="Mover para esquerda">◀</button>
+      <button class="control-button jump-button" id="jump-button" aria-label="Pular">PULAR ▲</button>
+      <button class="control-button" id="right-button" aria-label="Mover para direita">▶</button>
+    </nav>
+
+    <footer class="help">
+      <span>⌨️ Teclado: ← → para andar e espaço para pular</span>
+      <span>📱 Celular: use os botões</span>
+    </footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
