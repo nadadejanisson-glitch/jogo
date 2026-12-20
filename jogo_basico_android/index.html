@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#101b35">
+  <meta name="description" content="Jogo básico de plataforma 2D para celular.">
+  <title>Aventura Azul - Jogo Básico</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header><h1>⚔️ Aventura Azul</h1><p>Jogo básico de plataforma</p></header>
+    <section class="hud"><span>Moedas: <b id="coins">0</b></span><span id="status">Chegue até a bandeira!</span></section>
+    <canvas id="game" aria-label="Área do jogo"></canvas>
+    <section class="controls" aria-label="Controles do jogo">
+      <div class="move">
+        <button id="left" aria-label="Mover para esquerda">◀</button>
+        <button id="right" aria-label="Mover para direita">▶</button>
+      </div>
+      <button id="jump" class="jump">PULAR ⤒</button>
+    </section>
+    <button id="restart" class="restart">Reiniciar fase</button>
+    <p class="hint">Use os botões na tela para andar e pular.</p>
+  </main>
+  <script src="game.js"></script>
+  <script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
+</body>
+</html>
