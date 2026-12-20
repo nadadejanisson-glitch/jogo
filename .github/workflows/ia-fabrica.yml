@@ -1,0 +1,43 @@
+name: Fabrica IA de Jogos
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 2 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fabrica-ia-jogos
+  cancel-in-progress: false
+
+jobs:
+  criar-prototipo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+        with:
+          ref: fabrica-ia-jogos
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Gerar próxima versão com IA
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-4.1-mini
+        run: python scripts/gerar_jogo.py
+      - name: Salvar arquivos gerados
+        run: |
+          git config user.name "game-factory-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add output/
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração gerada."
+          else
+            git commit -m "IA: atualiza protótipo do jogo"
+            git push
+          fi
