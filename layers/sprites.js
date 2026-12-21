@@ -1,0 +1,1 @@
+(()=>{"use strict";window.GameSprites={hero(g,p,cam){if(p.inv>0&&Math.floor(p.inv*12)%2!==0)return;g.fillStyle="#2563eb";g.fillRect(Math.round(p.x-cam),p.y,p.w,p.h);g.fillStyle="#bfdbfe";g.fillRect(p.x-cam+5,p.y+5,20,10);g.fillStyle="#e2e8f0";g.fillRect(p.x-cam+p.face*24,p.y+17,p.face*26,5)}}};})();
