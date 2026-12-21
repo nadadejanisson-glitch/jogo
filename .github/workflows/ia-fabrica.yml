@@ -1,0 +1,46 @@
+name: Fabrica Automatica de Jogos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ia-fabrica.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "0 2 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fabrica-ia-jogos
+  cancel-in-progress: false
+
+jobs:
+  gerar-prototipo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Baixar projeto da branch isolada
+        uses: actions/checkout@v4
+        with:
+          ref: fabrica-ia-jogos
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Gerar nova fase sem API
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: python scripts/gerar_jogo.py
+      - name: Salvar a nova versão na branch isolada
+        run: |
+          git config user.name "game-factory-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add output/
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração nova."
+          else
+            git commit -m "Fábrica: gera protótipo automático"
+            git push origin HEAD:fabrica-ia-jogos
+          fi

@@ -1,0 +1,1 @@
+(()=>{"use strict";window.GamePowers={activate(p){if(p.powerCooldown>0)return false;p.hp=Math.min(100,p.hp+25);p.inv=Math.max(p.inv,1.2);p.powerCooldown=8;return true},update(p,dt){p.powerCooldown=Math.max(0,(p.powerCooldown||0)-dt)}}})();
