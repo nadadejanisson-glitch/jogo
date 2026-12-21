@@ -1,0 +1,30 @@
+name: Build Godot Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'GodotProject/**'
+      - '.github/workflows/godot-android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare output
+        run: mkdir -p build
+      - name: Validate project
+        run: godot --headless --path GodotProject --editor --quit
+      - name: Export Android debug APK
+        run: godot --headless --path GodotProject --export-debug "Android" build/GuerreiroKael.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GuerreiroKael-Android-APK
+          path: build/GuerreiroKael.apk
+          if-no-files-found: error
+          retention-days: 14
