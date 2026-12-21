@@ -1,191 +1,31 @@
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
-const scoreElement = document.getElementById("score");
-const overlay = document.getElementById("overlay");
-const overlayTitle = document.getElementById("overlay-title");
-const overlayMessage = document.getElementById("overlay-message");
-const startButton = document.getElementById("start-button");
-
-const world = {
-  width: 1800,
-  gravity: 0.65,
-  platforms: [
-    { x: 0, y: 440, w: 430, h: 60 },
-    { x: 500, y: 385, w: 220, h: 24 },
-    { x: 790, y: 330, w: 210, h: 24 },
-    { x: 1080, y: 385, w: 230, h: 24 },
-    { x: 1390, y: 440, w: 410, h: 60 }
-  ],
-  coins: [
-    { x: 180, y: 390, taken: false },
-    { x: 580, y: 335, taken: false },
-    { x: 870, y: 280, taken: false },
-    { x: 1160, y: 335, taken: false },
-    { x: 1510, y: 390, taken: false }
-  ]
-};
-
-const player = { x: 55, y: 380, w: 34, h: 48, vx: 0, vy: 0, speed: 4.2, jump: 13, onGround: false };
-const keys = { left: false, right: false };
-let cameraX = 0;
-let score = 0;
-let running = false;
-let won = false;
-let animationId = 0;
-
-function resetGame() {
-  player.x = 55; player.y = 380; player.vx = 0; player.vy = 0;
-  cameraX = 0; score = 0; won = false;
-  world.coins.forEach(coin => coin.taken = false);
-  scoreElement.textContent = score;
-}
-
-function startGame() {
-  cancelAnimationFrame(animationId);
-  resetGame();
-  running = true;
-  overlay.classList.add("hidden");
-  loop();
-}
-
-function finishGame(success) {
-  running = false;
-  won = success;
-  overlayTitle.textContent = success ? "Você venceu! 🎉" : "Fim de jogo!";
-  overlayMessage.textContent = success
-    ? "Você chegou à bandeira! Que aventura incrível."
-    : "Não desista. Tente novamente e pegue mais moedas!";
-  startButton.textContent = "Jogar novamente";
-  overlay.classList.remove("hidden");
-}
-
-function jump() {
-  if (running && player.onGround) {
-    player.vy = -player.jump;
-    player.onGround = false;
-  }
-}
-
-function setControl(buttonId, keyName) {
-  const button = document.getElementById(buttonId);
-  const press = event => { event.preventDefault(); keys[keyName] = true; };
-  const release = event => { event.preventDefault(); keys[keyName] = false; };
-  button.addEventListener("pointerdown", press);
-  button.addEventListener("pointerup", release);
-  button.addEventListener("pointerleave", release);
-  button.addEventListener("pointercancel", release);
-}
-setControl("left-button", "left");
-setControl("right-button", "right");
-document.getElementById("jump-button").addEventListener("pointerdown", event => { event.preventDefault(); jump(); });
-
-window.addEventListener("keydown", event => {
-  if (["ArrowLeft", "ArrowRight", "Space"].includes(event.code)) event.preventDefault();
-  if (event.code === "ArrowLeft" || event.code === "KeyA") keys.left = true;
-  if (event.code === "ArrowRight" || event.code === "KeyD") keys.right = true;
-  if (event.code === "Space" || event.code === "ArrowUp" || event.code === "KeyW") jump();
-});
-window.addEventListener("keyup", event => {
-  if (event.code === "ArrowLeft" || event.code === "KeyA") keys.left = false;
-  if (event.code === "ArrowRight" || event.code === "KeyD") keys.right = false;
-});
-window.addEventListener("blur", () => { keys.left = false; keys.right = false; });
-
-function overlaps(a, b) {
-  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-}
-
-function update() {
-  player.vx = (keys.right ? player.speed : 0) - (keys.left ? player.speed : 0);
-  player.x = Math.max(0, Math.min(world.width - player.w, player.x + player.vx));
-  const previousBottom = player.y + player.h;
-  player.vy += world.gravity;
-  player.y += player.vy;
-  player.onGround = false;
-
-  for (const platform of world.platforms) {
-    const crossedTop = previousBottom <= platform.y && player.y + player.h >= platform.y;
-    const horizontalOverlap = player.x + player.w > platform.x && player.x < platform.x + platform.w;
-    if (player.vy >= 0 && crossedTop && horizontalOverlap) {
-      player.y = platform.y - player.h;
-      player.vy = 0;
-      player.onGround = true;
-    }
-  }
-
-  for (const coin of world.coins) {
-    if (!coin.taken && overlaps(player, { x: coin.x - 12, y: coin.y - 12, w: 24, h: 24 })) {
-      coin.taken = true;
-      score += 1;
-      scoreElement.textContent = score;
-    }
-  }
-
-  cameraX = Math.max(0, Math.min(world.width - canvas.width, player.x - canvas.width * 0.35));
-  if (player.y > canvas.height + 100) finishGame(false);
-  if (player.x > 1700) finishGame(true);
-}
-
-function drawBackground() {
-  const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  sky.addColorStop(0, "#38bdf8");
-  sky.addColorStop(1, "#dbeafe");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.fillStyle = "#ffffff88";
-  for (let i = 0; i < 6; i++) {
-    const x = ((i * 210 - cameraX * 0.25) % 1100 + 1100) % 1100 - 80;
-    ctx.beginPath(); ctx.arc(x, 95 + (i % 2) * 45, 24, 0, Math.PI * 2);
-    ctx.arc(x + 28, 90 + (i % 2) * 45, 31, 0, Math.PI * 2);
-    ctx.arc(x + 60, 98 + (i % 2) * 45, 22, 0, Math.PI * 2); ctx.fill();
-  }
-}
-
-function draw() {
-  drawBackground();
-  ctx.save();
-  ctx.translate(-cameraX, 0);
-
-  for (const platform of world.platforms) {
-    ctx.fillStyle = "#854d0e";
-    ctx.fillRect(platform.x, platform.y, platform.w, platform.h);
-    ctx.fillStyle = "#22c55e";
-    ctx.fillRect(platform.x, platform.y, platform.w, 9);
-  }
-
-  for (const coin of world.coins) {
-    if (coin.taken) continue;
-    ctx.fillStyle = "#facc15";
-    ctx.beginPath(); ctx.arc(coin.x, coin.y, 11, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 3; ctx.stroke();
-  }
-
-  // Bandeira que marca a chegada.
-  ctx.fillStyle = "#475569"; ctx.fillRect(1740, 340, 6, 100);
-  ctx.fillStyle = "#f43f5e";
-  ctx.beginPath(); ctx.moveTo(1746, 342); ctx.lineTo(1790, 355); ctx.lineTo(1746, 370); ctx.fill();
-
-  // Personagem.
-  ctx.fillStyle = "#1e40af";
-  ctx.fillRect(player.x, player.y + 14, player.w, player.h - 14);
-  ctx.fillStyle = "#fbbf24";
-  ctx.fillRect(player.x + 5, player.y, player.w - 10, 22);
-  ctx.fillStyle = "#0f172a";
-  ctx.fillRect(player.x + 22, player.y + 7, 4, 4);
-
-  ctx.restore();
-  ctx.fillStyle = "#0f172a";
-  ctx.font = "bold 16px system-ui";
-  ctx.fillText("CHEGUE ATÉ A BANDEIRA!", 18, 28);
-}
-
-function loop() {
-  if (!running) return;
-  update();
-  draw();
-  if (running) animationId = requestAnimationFrame(loop);
-}
-
-startButton.addEventListener("click", startGame);
-draw();
+(()=>{"use strict";
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+const W=1800,H=1100,keys=new Set(),held=new Set();
+const player={x:250,y:520,hp:100,xp:0,face:{x:1,y:0},cool:0,flash:0};
+let enemies=[],potions=[],ended=false,won=false,last=0,toast="Encontre os guardiões!";
+const $=id=>document.getElementById(id);
+function reset(){Object.assign(player,{x:250,y:520,hp:100,xp:0,face:{x:1,y:0},cool:0,flash:0});enemies=[{x:650,y:500,hp:3},{x:1020,y:320,hp:3},{x:1370,y:720,hp:4},{x:1550,y:420,hp:4}];potions=[{x:520,y:350},{x:1180,y:820},{x:920,y:220}];ended=false;won=false;toast="Encontre os guardiões!";hud();draw()}
+function hud(){$("health").textContent=player.hp;$("xp").textContent=player.xp;$("remaining").textContent=enemies.filter(e=>e.hp>0).length;$("status").textContent=toast}
+function attack(){if(ended||player.cool>0)return;player.cool=.42;let hit=false;for(const e of enemies){if(e.hp<=0)continue;const dx=e.x-(player.x+player.face.x*45),dy=e.y-(player.y+player.face.y*45);if(Math.hypot(dx,dy)<95){e.hp--;hit=true;if(e.hp<=0){player.xp+=25;toast="Guardião derrotado! +25 XP"}}}if(!hit)toast="Golpe no vazio!";hud()}
+function move(dt){let x=(keys.has("ArrowRight")||keys.has("d")||held.has("right")?1:0)-(keys.has("ArrowLeft")||keys.has("a")||held.has("left")?1:0),y=(keys.has("ArrowDown")||keys.has("s")||held.has("down")?1:0)-(keys.has("ArrowUp")||keys.has("w")||held.has("up")?1:0),l=Math.hypot(x,y);if(l){x/=l;y/=l;player.face={x,y};player.x=Math.max(30,Math.min(W-30,player.x+x*235*dt));player.y=Math.max(100,Math.min(H-30,player.y+y*235*dt))}}
+function update(dt){if(ended)return;player.cool=Math.max(0,player.cool-dt);player.flash=Math.max(0,player.flash-dt);move(dt);
+for(const e of enemies){if(e.hp<=0)continue;let dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy);if(d<350&&d>42){e.x+=dx/d*82*dt;e.y+=dy/d*82*dt}else if(d<=42&&player.flash<=0){player.hp=Math.max(0,player.hp-10);player.flash=.8;toast="Você foi atingido!";hud()}}
+for(let i=potions.length-1;i>=0;i--)if(Math.hypot(player.x-potions[i].x,player.y-potions[i].y)<42){player.hp=Math.min(100,player.hp+30);potions.splice(i,1);toast="Poção coletada: +30 vida";hud()}
+if(player.hp<=0){ended=true;toast="Fim de jogo — toque em Recomeçar."}if(enemies.every(e=>e.hp<=0)){ended=true;won=true;toast="Vitória! As ruínas estão livres."}hud()}
+function draw(){const cx=Math.max(0,Math.min(W-960,player.x-480)),cy=Math.max(0,Math.min(H-540,player.y-270));ctx.clearRect(0,0,960,540);ctx.save();ctx.translate(-cx,-cy);ctx.fillStyle="#263a32";ctx.fillRect(0,0,W,H);
+for(let x=0;x<W;x+=64)for(let y=0;y<H;y+=64){ctx.strokeStyle="#34483d";ctx.strokeRect(x,y,64,64)}
+for(let i=0;i<18;i++){let x=(i*173+90)%W,y=(i*257+130)%H;ctx.fillStyle="#526056";ctx.fillRect(x,y,38,28);ctx.fillStyle="#718078";ctx.fillRect(x+4,y+4,30,5)}
+ctx.fillStyle="#64748b";ctx.fillRect(1690,470,50,90);ctx.fillStyle="#38bdf8";ctx.fillRect(1704,482,22,42);
+for(const p of potions){ctx.fillStyle="#22c55e";ctx.beginPath();ctx.arc(p.x,p.y,13,0,Math.PI*2);ctx.fill();ctx.fillStyle="#bbf7d0";ctx.fillRect(p.x-4,p.y-19,8,8)}
+for(const e of enemies){if(e.hp<=0)continue;ctx.fillStyle="#991b1b";ctx.beginPath();ctx.arc(e.x,e.y,23,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fecaca";ctx.fillRect(e.x-12,e.y-5,6,5);ctx.fillRect(e.x+6,e.y-5,6,5);ctx.fillStyle="#111827";ctx.fillRect(e.x-20,e.y-34,40,5);ctx.fillStyle="#ef4444";ctx.fillRect(e.x-20,e.y-34,40*e.hp/4,5)}
+ctx.fillStyle=player.flash>0?"#fca5a5":"#2563eb";ctx.beginPath();ctx.arc(player.x,player.y,20,0,Math.PI*2);ctx.fill();ctx.fillStyle="#bfdbfe";ctx.fillRect(player.x-9,player.y-27,18,10);ctx.strokeStyle="#e0f2fe";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(player.x+player.face.x*13,player.y+player.face.y*13);ctx.lineTo(player.x+player.face.x*50,player.y+player.face.y*50);ctx.stroke();ctx.restore();
+if(ended){ctx.fillStyle="#07111ddd";ctx.fillRect(0,0,960,540);ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="bold 34px system-ui";ctx.fillText(won?"VITÓRIA!":"FIM DE JOGO",480,245);ctx.font="20px system-ui";ctx.fillText(won?"Você libertou as ruínas!":"Tente novamente.",480,285);ctx.textAlign="left"}}
+function frame(t){if(!last)last=t;let dt=Math.min((t-last)/1000,.04);last=t;update(dt);draw();if(!ended)requestAnimationFrame(frame)}
+$("restart").addEventListener("click",()=>{reset();last=0;requestAnimationFrame(frame)});
+$("attack").addEventListener("pointerdown",e=>{e.preventDefault();attack()});
+window.addEventListener("keydown",e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(k);if(e.key===" "||k==="j")attack()});
+window.addEventListener("keyup",e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
+window.addEventListener("blur",()=>{keys.clear();held.clear()});
+document.querySelectorAll("[data-dir]").forEach(b=>{const d=b.dataset.dir;b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held.add(d)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>held.delete(d)))});
+reset();requestAnimationFrame(frame);
+})();
