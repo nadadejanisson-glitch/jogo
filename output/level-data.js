@@ -1,2 +1,2 @@
 /* Gerado automaticamente pelo simulador local da fábrica. */
-window.LEVEL_DATA = {"name": "Ilha Dourada", "platforms": [[0, 400, 800, 50], [150, 350, 110, 18], [315, 300, 110, 18], [480, 350, 110, 18], [630, 285, 120, 18]], "coins": [[195, 315], [360, 265], [525, 315], [675, 250]], "sky": "#ffdca8", "ground": "#4d9b68"};
+window.LEVEL_DATA = {"name": "Montanha", "platforms": [[0, 400, 800, 50], [90, 340, 120, 18], [250, 285, 120, 18], [420, 230, 120, 18], [590, 285, 130, 18]], "coins": [[135, 305], [295, 250], [465, 195], [635, 250]], "sky": "#b9c9ff", "ground": "#628b61"};
