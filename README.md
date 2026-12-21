@@ -1,25 +1,12 @@
-# Aventura Arcade 🎮
+# Guerreiro da Espada Azul
 
-Um jogo de plataforma 2D feito com HTML, CSS e JavaScript puro.
+Jogo de aventura 2D em HTML, CSS e JavaScript puro. Não precisa instalar Godot, Node ou ferramentas de compilação.
 
 ## Como jogar
-- **Setas esquerda/direita** ou **A/D**: movimentar.
-- **Espaço**, **seta para cima** ou **W**: pular.
-- No celular, use os botões na tela.
-- Colete moedas e alcance a bandeira no final da fase.
+- Abra `index.html` no navegador.
+- Computador: WASD ou setas para andar; Espaço ou J para atacar.
+- Celular: use os botões na tela.
+- Derrote os guardiões e colete poções verdes.
 
-## Como executar
-Abra o arquivo `index.html` em um navegador moderno.
-
-## Arquivos
-- `index.html`: estrutura da página.
-- `style.css`: aparência e controles.
-- `game.js`: regras, movimento, colisões e pontuação.
-
-## Próximas melhorias
-- Adicionar inimigos e novas fases.
-- Criar efeitos sonoros e música original.
-- Salvar o recorde do jogador.
-- Melhorar os gráficos e animações.
-
-Feito para aprender desenvolvimento de jogos, passo a passo!
+## Publicação
+O workflow `.github/workflows/pages.yml` publica o jogo no GitHub Pages a cada atualização da branch `main`. Em Settings → Pages, selecione GitHub Actions como fonte, se necessário.
