@@ -25,6 +25,9 @@ jobs:
         run: |
           mkdir -p ~/.local/share/godot/export_templates/
           mkdir -p ~/.config/
+          mkdir -p ~/.config/godot
+          # Godot 4.3's CI image needs the Android Java SDK path explicitly configured.
+          printf '\nexport/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"\nexport/android/android_sdk_path = "/usr/lib/android-sdk"\n' >> ~/.config/godot/editor_settings-4.3.tres
           if [ -d /root/.config/godot ]; then
             cp -a /root/.config/godot ~/.config/godot
           fi
