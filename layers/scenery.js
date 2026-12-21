@@ -1,1 +1,0 @@
-(()=>{"use strict";window.GameScenery={draw(g,stage,cam,W,H){g.fillStyle=["#173b35","#172b48","#302541"][stage];g.fillRect(0,0,W,H);for(let i=0;i<18;i++){const x=((i*211-cam*.25)%(W+180)+W+180)%(W+180)-80;g.fillStyle=stage===0?"#285b48":stage===1?"#263f62":"#514064";g.fillRect(x,120+i%4*40,65,300)}}};})();

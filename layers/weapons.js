@@ -1,1 +1,0 @@
-(()=>{"use strict";window.GameWeapons={attack(p,foes){if(p.slash>0)return 0;p.slash=.25;let count=0;for(const e of foes){if(e.hp&&Math.abs(e.x-(p.x+p.face*42))<72&&Math.abs(e.x-p.x)<100){e.hp--;count++;}}return count}}})();

@@ -1,1 +1,0 @@
-(()=>{"use strict";window.GameMechanics={gravity:1250,maxFall:760,jumpVelocity:-520,moveSpeed:245,clamp(v,min,max){return Math.max(min,Math.min(max,v))}}})();
