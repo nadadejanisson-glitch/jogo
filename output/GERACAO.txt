@@ -1,3 +1,3 @@
-Protótipo: Ilha Dourada
-Execução: 7
+Protótipo: Montanha
+Execução: 8
 Método: gerador automático baseado em modelos; não é IA generativa.
