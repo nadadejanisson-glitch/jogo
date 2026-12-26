@@ -21,6 +21,7 @@ var ability_description: String = ""
 var gravity: float = float(ProjectSettings.get_setting("physics/2d/default_gravity"))
 var facing_direction: float = 1.0
 var attack_cooldown: float = 0.0
+var skill_cooldown: float = 0.0
 var is_attacking: bool = false
 var death_emitted: bool = false
 var weapon_name: String = ""
@@ -59,6 +60,7 @@ func _physics_process(delta: float) -> void:
 	if current_health <= 0:
 		return
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	skill_cooldown = maxf(0.0, skill_cooldown - delta)
 	var direction := Input.get_axis("move_left", "move_right")
 	velocity.x = direction * speed
 	if direction != 0.0:
@@ -70,6 +72,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y += gravity * delta
 	if Input.is_action_just_pressed("attack"):
 		try_attack()
+	if Input.is_action_just_pressed("skill"):
+		use_class_skill()
 	move_and_slide()
 
 func try_attack() -> void:
@@ -87,6 +91,51 @@ func try_attack() -> void:
 		_hit_nearby_enemies(damage)
 	await get_tree().create_timer(0.12).timeout
 	is_attacking = false
+
+func use_class_skill() -> void:
+	if skill_cooldown > 0.0 or is_attacking or current_health <= 0:
+		return
+	is_attacking = true
+	match str(GameState.selected_class):
+		"Mago":
+			skill_cooldown = 7.0
+			var damage := roundi(float(attack_power) * 1.8)
+			for angle in [-0.16, 0.0, 0.16]:
+				_spawn_skill_projectile(damage, 650.0, 600.0, angle)
+		"Tank":
+			skill_cooldown = 8.0
+			await _hit_skill_area(roundi(float(attack_power) * 1.65), 210.0, 126.0)
+		_:
+			skill_cooldown = 6.0
+			_spawn_skill_projectile(roundi(float(attack_power) * 1.5), 720.0, 440.0, 0.0)
+	await get_tree().create_timer(0.28).timeout
+	is_attacking = false
+
+func _spawn_skill_projectile(damage: int, projectile_speed: float, projectile_range: float, angle: float) -> void:
+	var projectile = PlayerProjectileScript.new()
+	projectile.damage = damage
+	projectile.speed = projectile_speed
+	projectile.lifetime = projectile_range / projectile_speed
+	projectile.direction = Vector2(facing_direction, 0.0).rotated(angle)
+	get_tree().current_scene.add_child(projectile)
+	projectile.global_position = global_position + Vector2(36.0 * facing_direction, -14.0)
+
+func _hit_skill_area(damage: int, reach: float, height: float) -> void:
+	var area := Area2D.new()
+	area.collision_layer = 0
+	area.collision_mask = 2
+	area.position = Vector2(reach * 0.5 * facing_direction, -8.0)
+	var hitbox := CollisionShape2D.new()
+	var rectangle := RectangleShape2D.new()
+	rectangle.size = Vector2(reach, height)
+	hitbox.shape = rectangle
+	area.add_child(hitbox)
+	add_child(area)
+	await get_tree().physics_frame
+	for target in area.get_overlapping_bodies():
+		if target.is_in_group("enemies") and target.has_method("take_damage"):
+			target.take_damage(damage)
+	area.queue_free()
 
 func _show_attack_effect() -> void:
 	var effect := Polygon2D.new()
