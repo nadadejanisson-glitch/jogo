@@ -74,9 +74,10 @@ func _run_horde(enemy_names: Array, total_count: int) -> void:
 		wave_number += 1
 		var wave_size := mini(randi_range(4, 6), total_count - spawned)
 		_set_title("ÁREA %d/3 — ONDA %d | %d INIMIGOS" % [area_index, wave_number, total_count - spawned])
+		var composition := _build_wave_composition(wave_size)
 		for i in range(wave_size):
 			var enemy_name := str(enemy_names.pick_random())
-			_spawn_common(enemy_name, i)
+			_spawn_common(enemy_name, i, str(composition[i]))
 			spawned += 1
 		await _wait_until_clear()
 		if not running:
@@ -84,9 +85,24 @@ func _run_horde(enemy_names: Array, total_count: int) -> void:
 		if spawned < total_count:
 			await get_tree().create_timer(0.8).timeout
 
-func _spawn_common(enemy_name: String, index: int) -> void:
+func _build_wave_composition(wave_size: int) -> Array:
+	# Cada onda mistura pressão corpo a corpo, um atirador e, às vezes, um voador.
+	# São apenas arquétipos de ataque básico; não concedem habilidades especiais.
+	var composition: Array = []
+	composition.append("ArqueiroEspinhoSeco" if randf() < 0.5 else "CogumeloEsporifero")
+	if wave_size >= 5 and randf() < 0.45:
+		composition.append("Voador")
+	if randf() < 0.35:
+		composition.append("Brutamontes" if randf() < 0.5 else "Guardiao")
+	var basic_kinds := ["Normal", "Rapido", "Saltador"]
+	while composition.size() < wave_size:
+		composition.append(basic_kinds.pick_random())
+	composition.shuffle()
+	return composition
+
+func _spawn_common(enemy_name: String, index: int, kind: String) -> void:
 	var enemy := EnemyScript.new()
-	enemy.enemy_kind = ENEMY_KINDS.pick_random()
+	enemy.enemy_kind = kind
 	enemy.campaign_display_name = enemy_name
 	var lane := index % 6
 	var height_offset := 35.0 if enemy.enemy_kind == "Voador" else 0.0
