@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-@export_enum("Normal", "Rapido", "Brutamontes", "Voador", "Saltador", "Guardiao") var enemy_kind: String = "Normal"
+@export_enum("Normal", "Rapido", "Brutamontes", "Voador", "Saltador", "Guardiao", "SlimeMusgoso", "GoblinBatedor", "LoboCinzento", "CogumeloEsporifero", "RastejanteMusgo", "ArqueiroEspinhoSeco", "VespaZumbidora", "FlorCarnivora", "GuardiaoTronco") var enemy_kind: String = "Normal"
 @export var max_health: int = 180
 @export var move_speed: float = 95.0
 @export var contact_damage: int = 18
@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 		var distance := global_position.distance_to(target.global_position)
 		var direction := signf(target.global_position.x - global_position.x)
 		if distance > attack_distance:
-			velocity.x = direction * move_speed
+			velocity.x = 0.0 if enemy_kind == "FlorCarnivora" else direction * move_speed
 			visual.scale.x = direction if direction != 0.0 else visual.scale.x
 		else:
 			velocity.x = 0.0
@@ -47,8 +47,8 @@ func _physics_process(delta: float) -> void:
 				attack_cooldown = attack_cooldown_time
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta)
-	if enemy_kind == "Voador":
-		velocity.y = sin(hover_time * 3.0) * 35.0
+	if enemy_kind == "Voador" or enemy_kind == "VespaZumbidora":
+		velocity.y = sin(hover_time * 3.0) * (35.0 if enemy_kind == "Voador" else 48.0)
 	elif not is_on_floor():
 		velocity.y += gravity * delta
 	else:
@@ -106,6 +106,78 @@ func _apply_archetype() -> void:
 			attack_cooldown_time = 2.0
 			body_size = Vector2(64, 72)
 			body_color = Color("#6484b8")
+		"SlimeMusgoso":
+			max_health = 30
+			move_speed = 62.0
+			contact_damage = 6
+			attack_distance = 42.0
+			attack_cooldown_time = 1.5
+			body_size = Vector2(38, 30)
+			body_color = Color("#72965a")
+		"RastejanteMusgo":
+			max_health = 20
+			move_speed = 90.0
+			contact_damage = 10
+			attack_distance = 42.0
+			attack_cooldown_time = 1.2
+			body_size = Vector2(34, 28)
+			body_color = Color("#6b8750")
+		"GoblinBatedor":
+			max_health = 45
+			move_speed = 145.0
+			contact_damage = 10
+			attack_distance = 45.0
+			attack_cooldown_time = 1.0
+			body_size = Vector2(32, 46)
+			body_color = Color("#8b9d54")
+		"LoboCinzento":
+			max_health = 55
+			move_speed = 175.0
+			contact_damage = 12
+			attack_distance = 48.0
+			attack_cooldown_time = 1.0
+			body_size = Vector2(48, 30)
+			body_color = Color("#87909b")
+		"CogumeloEsporifero":
+			max_health = 40
+			move_speed = 45.0
+			contact_damage = 8
+			attack_distance = 75.0
+			attack_cooldown_time = 2.0
+			body_size = Vector2(40, 44)
+			body_color = Color("#a36ab8")
+		"ArqueiroEspinhoSeco":
+			max_health = 30
+			move_speed = 72.0
+			contact_damage = 15
+			attack_distance = 260.0
+			attack_cooldown_time = 1.7
+			body_size = Vector2(34, 48)
+			body_color = Color("#b68a55")
+		"VespaZumbidora":
+			max_health = 15
+			move_speed = 125.0
+			contact_damage = 10
+			attack_distance = 54.0
+			attack_cooldown_time = 1.1
+			body_size = Vector2(38, 28)
+			body_color = Color("#d5b64d")
+		"FlorCarnivora":
+			max_health = 40
+			move_speed = 0.0
+			contact_damage = 12
+			attack_distance = 105.0
+			attack_cooldown_time = 1.8
+			body_size = Vector2(54, 58)
+			body_color = Color("#b34f67")
+		"GuardiaoTronco":
+			max_health = 120
+			move_speed = 38.0
+			contact_damage = 20
+			attack_distance = 76.0
+			attack_cooldown_time = 2.0
+			body_size = Vector2(66, 74)
+			body_color = Color("#856344")
 		_:
 			max_health = 180
 			move_speed = 95.0
