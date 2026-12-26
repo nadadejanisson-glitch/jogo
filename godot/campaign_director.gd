@@ -12,9 +12,9 @@ var area_label: Label
 
 # Hordas maiores e aleatórias: o total aumenta nas áreas e nas regiões seguintes.
 const AREA_COUNTS := [
-	Vector2i(8, 12),
-	Vector2i(12, 16),
-	Vector2i(16, 22)
+	Vector2i(12, 18),
+	Vector2i(18, 24),
+	Vector2i(24, 32)
 ]
 const ENEMY_KINDS := [
 	"Normal",
@@ -72,7 +72,7 @@ func _run_horde(enemy_names: Array, total_count: int) -> void:
 	var wave_number := 0
 	while spawned < total_count and running:
 		wave_number += 1
-		var wave_size := mini(randi_range(4, 6), total_count - spawned)
+		var wave_size := mini(randi_range(8, 12), total_count - spawned)
 		_set_title("ÁREA %d/3 — ONDA %d | %d INIMIGOS" % [area_index, wave_number, total_count - spawned])
 		var composition := _build_wave_composition(wave_size)
 		for i in range(wave_size):
