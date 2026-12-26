@@ -2,6 +2,7 @@ extends Node2D
 
 const PlayerScript = preload("res://player.gd")
 const EnemyScript = preload("res://enemy.gd")
+const RegionCatalog = preload("res://region_data.gd")
 const MAGE_DATA = preload("res://data/classes/mago.tres")
 const TANK_DATA = preload("res://data/classes/tank.tres")
 const BALANCED_DATA = preload("res://data/classes/equilibrado.tres")
@@ -13,6 +14,8 @@ var left_button: Button
 var right_button: Button
 var jump_button: Button
 var attack_button: Button
+var region_label: Label
+var route_panel: PanelContainer
 
 func _ready() -> void:
 	_setup_input()
@@ -25,6 +28,7 @@ func _ready() -> void:
 	_build_enemy("Saltador", Vector2(1030, 570))
 	_build_enemy("Guardiao", Vector2(1180, 560))
 	_build_touch_controls()
+	_build_route_panel()
 
 func _setup_input() -> void:
 	for action in ["move_left", "move_right", "jump", "attack"]:
@@ -79,6 +83,13 @@ func _build_world() -> void:
 	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", Color("#e8f2ff"))
 	layer.add_child(title)
+
+	region_label = Label.new()
+	region_label.text = "REGIÃO %02d — %s" % [GameState.current_region_id, RegionCatalog.get_region_name(GameState.current_region_id)]
+	region_label.position = Vector2(32, 184)
+	region_label.add_theme_font_size_override("font_size", 21)
+	region_label.add_theme_color_override("font_color", Color("#8ee3b2"))
+	layer.add_child(region_label)
 
 	var stats := Label.new()
 	stats.text = "Vida: %d   Dano: %d   Defesa: %d   Velocidade: %s   Ritmo de ataque: %s" % [
@@ -174,7 +185,6 @@ func _build_player() -> void:
 	add_child(player)
 	player.apply_character_data(data)
 
-
 func _build_enemy(kind: String, spawn_position: Vector2) -> void:
 	var enemy := CharacterBody2D.new()
 	enemy.set_script(EnemyScript)
@@ -216,3 +226,57 @@ func _press_action(action: String) -> void:
 func _release_action(action: String) -> void:
 	var mapped := "move_left" if action == "left" else ("move_right" if action == "right" else ("jump" if action == "jump" else "attack"))
 	Input.action_release(mapped)
+
+func _build_route_panel() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 3
+	add_child(layer)
+	route_panel = PanelContainer.new()
+	route_panel.visible = false
+	route_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	route_panel.position = Vector2(-230, -170)
+	route_panel.custom_minimum_size = Vector2(460, 340)
+	layer.add_child(route_panel)
+
+func show_route_choice() -> void:
+	var region := RegionCatalog.get_region(GameState.current_region_id)
+	var routes: Array = GameState.get_available_routes()
+	if routes.is_empty():
+		_show_campaign_complete()
+		return
+	for child in route_panel.get_children():
+		child.queue_free()
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 14)
+	route_panel.add_child(content)
+	var heading := Label.new()
+	heading.text = "CHEFE DERROTADO! ESCOLHA A PRÓXIMA REGIÃO"
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(heading)
+	for route_id in routes:
+		var button := Button.new()
+		button.text = "REGIÃO %02d — %s" % [int(route_id), RegionCatalog.get_region_name(int(route_id))]
+		button.custom_minimum_size = Vector2(420, 54)
+		button.pressed.connect(_on_route_selected.bind(int(route_id)))
+		content.add_child(button)
+	route_panel.visible = true
+	GameState.complete_current_region()
+
+func _on_route_selected(region_id: int) -> void:
+	if GameState.choose_next_region(region_id):
+		get_tree().reload_current_scene()
+
+func _show_campaign_complete() -> void:
+	for child in route_panel.get_children():
+		child.queue_free()
+	var content := VBoxContainer.new()
+	route_panel.add_child(content)
+	var label := Label.new()
+	label.text = "CAMPANHA CONCLUÍDA! O Soberano do Vazio foi derrotado."
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(label)
+	var back_button := Button.new()
+	back_button.text = "VOLTAR AO MENU"
+	back_button.pressed.connect(func(): get_tree().change_scene_to_file("res://Menu.tscn"))
+	content.add_child(back_button)
+	route_panel.visible = true
