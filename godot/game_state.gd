@@ -100,6 +100,7 @@ func add_run_relic(relic_name: String) -> void:
 func add_run_gold(amount: int) -> void:
 	run_gold += maxi(0, amount)
 	run_gold_changed.emit(run_gold)
+	save_game()
 
 func get_run_relic_bonus() -> Dictionary:
 	return RelicSystem.get_bonus(run_relics)
@@ -120,6 +121,7 @@ func spend_run_gold(amount: int) -> bool:
 		return false
 	run_gold -= amount
 	run_gold_changed.emit(run_gold)
+	save_game()
 	return true
 
 func save_game() -> bool:
