@@ -75,8 +75,10 @@ func complete_current_region(reward_name: String = "") -> void:
 	if not completed_regions.has(current_region_id):
 		completed_regions.append(current_region_id)
 		memory_fragments += 1
-		if not reward_name.is_empty():
-			add_run_relic(reward_name)
+	# A recompensa de relíquia é concedida em toda conclusão da região,
+	# mesmo quando ela já foi concluída em uma campanha anterior.
+	if not reward_name.is_empty():
+		add_run_relic(reward_name)
 	if not reward_name.is_empty():
 		chosen_rewards[str(current_region_id)] = reward_name
 	save_game()
@@ -89,13 +91,14 @@ func choose_next_region(region_id: int) -> bool:
 	save_game()
 	return true
 
-func add_run_relic(relic_name: String) -> void:
+func add_run_relic(relic_name: String) -> bool:
 	if run_relics.has(relic_name):
-		return
+		return false
 	if run_relics.size() >= 6:
 		run_relics.pop_front()
 	run_relics.append(relic_name)
 	save_game()
+	return true
 
 func add_run_gold(amount: int) -> void:
 	run_gold += maxi(0, amount)
