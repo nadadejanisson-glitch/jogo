@@ -183,6 +183,8 @@ func _on_run_gold_changed(value: int) -> void:
 	_update_gold_hud()
 
 func _on_weapon_changed(weapon_name: String) -> void:
+	if is_instance_valid(player):
+		player.apply_weapon(weapon_name)
 	_update_weapon_hud()
 
 func _update_weapon_hud() -> void:
