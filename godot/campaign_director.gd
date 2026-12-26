@@ -30,13 +30,12 @@ func start(player_node: Node2D, ui_layer: CanvasLayer) -> void:
 
 func _run_region() -> void:
 	var region: Dictionary = Content.get_region(GameState.current_region_id)
-	var enemy_names: Array = region.get("common", [])
-	if enemy_names.is_empty():
-		enemy_names = ["Inimigo da região"]
-
 	for area in range(3):
 		area_index = area + 1
-		_set_title("ÁREA %d/3 — %s" % [area_index, str(region.get("name", "Região"))])
+		var enemy_names: Array = Content.get_area_enemies(GameState.current_region_id, area_index)
+		if enemy_names.is_empty():
+			enemy_names = ["Inimigo da região"]
+		_set_title("%s | ÁREA %d/3 — %s" % [Content.get_act_name(GameState.current_region_id), area_index, str(region.get("name", "Região"))])
 		var limits: Vector2i = AREA_COUNTS[area]
 		var region_bonus: int = int((GameState.current_region_id - 1) / 2)
 		var total_count := randi_range(limits.x + region_bonus, limits.y + region_bonus)
