@@ -18,7 +18,9 @@ func _ready() -> void:
 	_setup_input()
 	_build_world()
 	_build_player()
-	_build_enemy()
+	_build_enemy("Normal", Vector2(520, 570))
+	_build_enemy("Rapido", Vector2(820, 570))
+	_build_enemy("Brutamontes", Vector2(1080, 570))
 	_build_touch_controls()
 
 func _setup_input() -> void:
@@ -170,10 +172,11 @@ func _build_player() -> void:
 	player.apply_character_data(data)
 
 
-func _build_enemy() -> void:
+func _build_enemy(kind: String, spawn_position: Vector2) -> void:
 	var enemy := CharacterBody2D.new()
 	enemy.set_script(EnemyScript)
-	enemy.position = Vector2(520, 570)
+	enemy.enemy_kind = kind
+	enemy.position = spawn_position
 	add_child(enemy)
 
 func _build_touch_controls() -> void:
