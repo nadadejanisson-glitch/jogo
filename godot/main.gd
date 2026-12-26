@@ -1,9 +1,11 @@
 extends Node2D
 
 const PlayerScript = preload("res://player.gd")
+const MAGE_DATA = preload("res://data/classes/mago.tres")
+const TANK_DATA = preload("res://data/classes/tank.tres")
+const BALANCED_DATA = preload("res://data/classes/equilibrado.tres")
 const SKY := Color("#101d36")
 const FLOOR_COLOR := Color("#33465f")
-const BLUE := Color("#5bc0ff")
 
 var player: CharacterBody2D
 var left_button: Button
@@ -33,6 +35,15 @@ func _add_key(action: String, key: Key) -> void:
 	event.physical_keycode = key
 	InputMap.action_add_event(action, event)
 
+func _get_selected_data() -> Resource:
+	match GameState.selected_class:
+		"Tank":
+			return TANK_DATA
+		"Equilibrado":
+			return BALANCED_DATA
+		_:
+			return MAGE_DATA
+
 func _build_world() -> void:
 	var background := ColorRect.new()
 	background.color = SKY
@@ -51,19 +62,42 @@ func _build_world() -> void:
 	layer.layer = 1
 	add_child(layer)
 
+	var data := _get_selected_data()
 	var title := Label.new()
-	title.text = GameState.selected_class.to_upper() + " • TESTE DE MOVIMENTO"
+	title.text = str(data.get("display_name")).to_upper() + " • PERSONAGEM"
 	title.position = Vector2(32, 24)
 	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", Color("#e8f2ff"))
 	layer.add_child(title)
 
-	var hint := Label.new()
-	hint.text = "Andar: A/D ou setas   •   Pular: espaço"
-	hint.position = Vector2(34, 66)
-	hint.add_theme_font_size_override("font_size", 17)
-	hint.add_theme_color_override("font_color", Color("#b5c9e3"))
-	layer.add_child(hint)
+	var stats := Label.new()
+	stats.text = "Vida: %d   Ataque: %d   Defesa: %d   Velocidade: %d" % [
+		int(data.get("max_health")),
+		int(data.get("attack_power")),
+		int(data.get("defense")),
+		int(data.get("move_speed"))
+	]
+	stats.position = Vector2(34, 66)
+	stats.add_theme_font_size_override("font_size", 17)
+	stats.add_theme_color_override("font_color", Color("#b5c9e3"))
+	layer.add_child(stats)
+
+	var ability := Label.new()
+	ability.text = "Habilidade: %s — %s" % [str(data.get("ability_name")), str(data.get("ability_description"))]
+	ability.position = Vector2(34, 98)
+	ability.add_theme_font_size_override("font_size", 15)
+	ability.add_theme_color_override("font_color", Color("#b5c9e3"))
+	ability.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ability.size = Vector2(900, 48)
+	layer.add_child(ability)
+
+	if GameState.hints_enabled:
+		var hint := Label.new()
+		hint.text = "Andar: A/D ou setas   •   Pular: espaço"
+		hint.position = Vector2(34, 145)
+		hint.add_theme_font_size_override("font_size", 15)
+		hint.add_theme_color_override("font_color", Color("#b5c9e3"))
+		layer.add_child(hint)
 
 func _add_platform(pos: Vector2, size: Vector2, color: Color) -> void:
 	var body := StaticBody2D.new()
@@ -83,9 +117,11 @@ func _add_platform(pos: Vector2, size: Vector2, color: Color) -> void:
 	add_child(body)
 
 func _build_player() -> void:
+	var data := _get_selected_data()
 	player = CharacterBody2D.new()
 	player.set_script(PlayerScript)
 	player.position = Vector2(140, 570)
+
 	var collision := CollisionShape2D.new()
 	var capsule := CapsuleShape2D.new()
 	capsule.radius = 17.0
@@ -99,7 +135,7 @@ func _build_player() -> void:
 		Vector2(-18, -28), Vector2(18, -28), Vector2(15, 20),
 		Vector2(27, 28), Vector2(-27, 28), Vector2(-15, 20)
 	])
-	visual.color = GameState.get_class_color()
+	visual.color = data.get("primary_color")
 	player.add_child(visual)
 
 	var hood := Polygon2D.new()
@@ -107,9 +143,10 @@ func _build_player() -> void:
 		Vector2(-18, -24), Vector2(0, -43), Vector2(18, -24),
 		Vector2(12, -8), Vector2(-12, -8)
 	])
-	hood.color = Color("#c4b6ff")
+	hood.color = data.get("secondary_color")
 	player.add_child(hood)
 	add_child(player)
+	player.apply_character_data(data)
 
 func _build_touch_controls() -> void:
 	var layer := CanvasLayer.new()
