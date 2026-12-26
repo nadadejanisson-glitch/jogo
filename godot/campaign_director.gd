@@ -16,16 +16,6 @@ const AREA_COUNTS := [
 	Vector2i(18, 24),
 	Vector2i(24, 32)
 ]
-const ENEMY_KINDS := [
-	"Normal",
-	"Rapido",
-	"Brutamontes",
-	"Voador",
-	"Saltador",
-	"Guardiao",
-	"CogumeloEsporifero",
-	"ArqueiroEspinhoSeco"
-]
 
 func start(player_node: Node2D, ui_layer: CanvasLayer) -> void:
 	player = player_node
@@ -102,13 +92,34 @@ func _build_wave_composition(wave_size: int) -> Array:
 
 func _spawn_common(enemy_name: String, index: int, kind: String) -> void:
 	var enemy := EnemyScript.new()
-	enemy.enemy_kind = kind
+	enemy.enemy_kind = _kind_for_enemy_name(enemy_name)
 	enemy.campaign_display_name = enemy_name
-	var lane := index % 6
+	# Formação em colunas e fileiras para evitar sobreposição nas hordas.
+	var column := index % 8
+	var row := int(index / 8)
 	var height_offset := 35.0 if enemy.enemy_kind == "Voador" else 0.0
-	enemy.position = Vector2(340.0 + float(lane) * 155.0, 570.0 - height_offset)
+	enemy.position = Vector2(260.0 + float(column) * 130.0, 570.0 - float(row) * 78.0 - height_offset)
 	enemy.set_meta("campaign_enemy_name", enemy_name)
 	get_parent().add_child(enemy)
+
+
+func _kind_for_enemy_name(enemy_name: String) -> String:
+	var normalized := enemy_name.to_lower()
+	if normalized.contains("arqueiro"):
+		return "ArqueiroEspinhoSeco"
+	if normalized.contains("cogumelo"):
+		return "CogumeloEsporifero"
+	if normalized.contains("flor"):
+		return "FlorCarnivora"
+	if normalized.contains("vespa") or normalized.contains("mosquito") or normalized.contains("mariposa") or normalized.contains("corvo") or normalized.contains("morcego") or normalized.contains("medusa") or normalized.contains("planador") or normalized.contains("gargula"):
+		return "Voador"
+	if normalized.contains("saltador") or normalized.contains("lebre") or normalized.contains("lobo") or normalized.contains("cabra") or normalized.contains("enguia") or normalized.contains("sapo"):
+		return "Rapido"
+	if normalized.contains("guardiao de tronco"):
+		return "GuardiaoTronco"
+	if normalized.contains("golem") or normalized.contains("guardiao") or normalized.contains("sentinela") or normalized.contains("colosso") or normalized.contains("cavaleiro") or normalized.contains("construto") or normalized.contains("escaravelho de ferro") or normalized.contains("caranguejo") or normalized.contains("bisao") or normalized.contains("tita"):
+		return "Brutamontes"
+	return "Normal"
 
 func _spawn_boss(boss_name: String, mini: bool) -> void:
 	_set_title(("MINIBOSS — " if mini else "CHEFE — ") + boss_name)
