@@ -52,7 +52,7 @@ func _build_world() -> void:
 	add_child(layer)
 
 	var title := Label.new()
-	title.text = "MAGO • TESTE DE MOVIMENTO"
+	title.text = GameState.selected_class.to_upper() + " • TESTE DE MOVIMENTO"
 	title.position = Vector2(32, 24)
 	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", Color("#e8f2ff"))
@@ -99,7 +99,7 @@ func _build_player() -> void:
 		Vector2(-18, -28), Vector2(18, -28), Vector2(15, 20),
 		Vector2(27, 28), Vector2(-27, 28), Vector2(-15, 20)
 	])
-	visual.color = Color("#8c72df")
+	visual.color = GameState.get_class_color()
 	player.add_child(visual)
 
 	var hood := Polygon2D.new()
