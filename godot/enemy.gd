@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+const ProjectileScript = preload("res://projectile.gd")
+
 @export_enum("Normal", "Rapido", "Brutamontes", "Voador", "Saltador", "Guardiao", "SlimeMusgoso", "GoblinBatedor", "LoboCinzento", "CogumeloEsporifero", "RastejanteMusgo", "ArqueiroEspinhoSeco", "VespaZumbidora", "FlorCarnivora", "GuardiaoTronco") var enemy_kind: String = "Normal"
 @export var max_health: int = 180
 @export var move_speed: float = 95.0
@@ -16,8 +18,10 @@ var jump_cooldown: float = 0.0
 var hover_time: float = 0.0
 var gravity: float = float(ProjectSettings.get_setting("physics/2d/default_gravity"))
 var visual: Polygon2D
-var health_bar: ColorRect
 var health_fill: ColorRect
+var uses_projectiles: bool = false
+var projectile_speed: float = 300.0
+var preferred_distance: float = 150.0
 
 func _ready() -> void:
 	_apply_archetype()
@@ -34,19 +38,35 @@ func _physics_process(delta: float) -> void:
 	hover_time += delta
 	if not is_instance_valid(target):
 		target = get_tree().get_first_node_in_group("player")
+
 	if is_instance_valid(target):
-		var distance := global_position.distance_to(target.global_position)
-		var direction := signf(target.global_position.x - global_position.x)
-		if distance > attack_distance:
-			velocity.x = 0.0 if enemy_kind == "FlorCarnivora" else direction * move_speed
-			visual.scale.x = direction if direction != 0.0 else visual.scale.x
-		else:
-			velocity.x = 0.0
-			if attack_cooldown <= 0.0 and target.has_method("receive_damage"):
-				target.receive_damage(contact_damage)
+		var horizontal_distance := target.global_position.x - global_position.x
+		var distance := absf(horizontal_distance)
+		var direction := signf(horizontal_distance)
+		if direction != 0.0:
+			visual.scale.x = direction
+
+		if uses_projectiles:
+			if distance > attack_distance:
+				velocity.x = direction * move_speed
+			elif distance < preferred_distance and move_speed > 0.0:
+				velocity.x = -direction * move_speed
+			else:
+				velocity.x = 0.0
+			if distance <= attack_distance and attack_cooldown <= 0.0:
+				_fire_projectile()
 				attack_cooldown = attack_cooldown_time
+		else:
+			if distance > attack_distance:
+				velocity.x = 0.0 if enemy_kind == "FlorCarnivora" else direction * move_speed
+			else:
+				velocity.x = 0.0
+				if attack_cooldown <= 0.0 and target.has_method("receive_damage"):
+					target.receive_damage(contact_damage)
+					attack_cooldown = attack_cooldown_time
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta)
+
 	if enemy_kind == "Voador" or enemy_kind == "VespaZumbidora":
 		velocity.y = sin(hover_time * 3.0) * (35.0 if enemy_kind == "Voador" else 48.0)
 	elif not is_on_floor():
@@ -58,6 +78,16 @@ func _physics_process(delta: float) -> void:
 			jump_cooldown = 1.5
 	move_and_slide()
 
+func _fire_projectile() -> void:
+	if not is_instance_valid(target):
+		return
+	var projectile := ProjectileScript.new()
+	projectile.damage = contact_damage
+	projectile.speed = projectile_speed
+	projectile.direction = (target.global_position - global_position).normalized()
+	projectile.global_position = global_position + Vector2(0.0, -body_size.y * 0.25)
+	get_tree().current_scene.add_child(projectile)
+
 func take_damage(amount: int) -> void:
 	current_health = maxi(0, current_health - maxi(0, amount))
 	_update_health_bar()
@@ -65,6 +95,7 @@ func take_damage(amount: int) -> void:
 		queue_free()
 
 func _apply_archetype() -> void:
+	uses_projectiles = false
 	match enemy_kind:
 		"Rapido":
 			max_health = 100
@@ -142,18 +173,24 @@ func _apply_archetype() -> void:
 			max_health = 40
 			move_speed = 45.0
 			contact_damage = 8
-			attack_distance = 75.0
+			attack_distance = 260.0
 			attack_cooldown_time = 2.0
 			body_size = Vector2(40, 44)
 			body_color = Color("#a36ab8")
+			uses_projectiles = true
+			projectile_speed = 230.0
+			preferred_distance = 120.0
 		"ArqueiroEspinhoSeco":
 			max_health = 30
 			move_speed = 72.0
 			contact_damage = 15
-			attack_distance = 260.0
+			attack_distance = 300.0
 			attack_cooldown_time = 1.7
 			body_size = Vector2(34, 48)
 			body_color = Color("#b68a55")
+			uses_projectiles = true
+			projectile_speed = 390.0
+			preferred_distance = 180.0
 		"VespaZumbidora":
 			max_health = 15
 			move_speed = 125.0
@@ -166,10 +203,13 @@ func _apply_archetype() -> void:
 			max_health = 40
 			move_speed = 0.0
 			contact_damage = 12
-			attack_distance = 105.0
+			attack_distance = 260.0
 			attack_cooldown_time = 1.8
 			body_size = Vector2(54, 58)
 			body_color = Color("#b34f67")
+			uses_projectiles = true
+			projectile_speed = 260.0
+			preferred_distance = 0.0
 		"GuardiaoTronco":
 			max_health = 120
 			move_speed = 38.0
