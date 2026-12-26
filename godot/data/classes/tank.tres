@@ -6,11 +6,12 @@
 script = ExtResource("1")
 class_id = "Tank"
 display_name = "Tank"
-max_health = 150
-move_speed = 210.0
+max_health = 270
+move_speed = 190.0
 jump_velocity = -500.0
-attack_power = 28
-defense = 9
+attack_power = 105
+attack_interval = 0.95
+defense = 50
 ability_name = "Impacto Sísmico"
 ability_description = "Prepara um golpe pesado de curto alcance."
 primary_color = Color(0.298039, 0.611765, 0.513725, 1)
