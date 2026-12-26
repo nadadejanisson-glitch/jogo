@@ -63,7 +63,7 @@ jobs:
       - name: Gerar APK Android nativo
         run: |
           mkdir -p godot/build
-          godot --headless --path godot --export-debug "Android" godot/build/Guerreiro-da-Espada-Azul-debug.apk
+          godot --headless --path godot --export-debug "Android" build/Guerreiro-da-Espada-Azul-debug.apk
           test -s godot/build/Guerreiro-da-Espada-Azul-debug.apk
 
       - name: Disponibilizar APK
