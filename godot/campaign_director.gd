@@ -10,6 +10,23 @@ var running := false
 var area_index := 0
 var area_label: Label
 
+# Hordas maiores e aleatórias: o total aumenta nas áreas e nas regiões seguintes.
+const AREA_COUNTS := [
+	Vector2i(8, 12),
+	Vector2i(12, 16),
+	Vector2i(16, 22)
+]
+const ENEMY_KINDS := [
+	"Normal",
+	"Rapido",
+	"Brutamontes",
+	"Voador",
+	"Saltador",
+	"Guardiao",
+	"CogumeloEsporifero",
+	"ArqueiroEspinhoSeco"
+]
+
 func start(player_node: Node2D, ui_layer: CanvasLayer) -> void:
 	player = player_node
 	area_label = Label.new()
@@ -24,20 +41,23 @@ func start(player_node: Node2D, ui_layer: CanvasLayer) -> void:
 func _run_region() -> void:
 	var region: Dictionary = Content.get_region(GameState.current_region_id)
 	var enemy_names: Array = region.get("common", [])
+	if enemy_names.is_empty():
+		enemy_names = ["Inimigo da região"]
+
 	for area in range(3):
 		area_index = area + 1
 		_set_title("ÁREA %d/3 — %s" % [area_index, str(region.get("name", "Região"))])
-		var count := 3 + area
-		for i in range(count):
-			var enemy_name := str(enemy_names[(area * 3 + i) % enemy_names.size()])
-			_spawn_common(enemy_name, i)
-		await _wait_until_clear()
+		var limits: Vector2i = AREA_COUNTS[area]
+		var region_bonus: int = int((GameState.current_region_id - 1) / 2)
+		var total_count := randi_range(limits.x + region_bonus, limits.y + region_bonus)
+		await _run_horde(enemy_names, total_count)
 		if not running:
 			return
 		if area_index == 3:
 			await _spawn_boss(str(region.get("miniboss", "Miniboss")), true)
 			if not running:
 				return
+
 	_set_title("CHEFE FINAL — " + str(region.get("boss", "Chefe")))
 	await _spawn_boss(str(region.get("boss", "Chefe")), false)
 	if not running:
@@ -47,12 +67,30 @@ func _run_region() -> void:
 	if main.has_method("show_route_choice"):
 		main.show_route_choice()
 
+func _run_horde(enemy_names: Array, total_count: int) -> void:
+	var spawned := 0
+	var wave_number := 0
+	while spawned < total_count and running:
+		wave_number += 1
+		var wave_size := mini(randi_range(4, 6), total_count - spawned)
+		_set_title("ÁREA %d/3 — ONDA %d | %d INIMIGOS" % [area_index, wave_number, total_count - spawned])
+		for i in range(wave_size):
+			var enemy_name := str(enemy_names.pick_random())
+			_spawn_common(enemy_name, i)
+			spawned += 1
+		await _wait_until_clear()
+		if not running:
+			return
+		if spawned < total_count:
+			await get_tree().create_timer(0.8).timeout
+
 func _spawn_common(enemy_name: String, index: int) -> void:
 	var enemy := EnemyScript.new()
-	var kinds := ["Normal", "Rapido", "Brutamontes", "Voador", "Saltador", "Guardiao", "CogumeloEsporifero", "ArqueiroEspinhoSeco"]
-	enemy.enemy_kind = kinds[(GameState.current_region_id + area_index + index) % kinds.size()]
+	enemy.enemy_kind = ENEMY_KINDS.pick_random()
 	enemy.campaign_display_name = enemy_name
-	enemy.position = Vector2(420 + float(index % 4) * 190.0, 570.0 - (35.0 if enemy.enemy_kind == "Voador" else 0.0))
+	var lane := index % 6
+	var height_offset := 35.0 if enemy.enemy_kind == "Voador" else 0.0
+	enemy.position = Vector2(340.0 + float(lane) * 155.0, 570.0 - height_offset)
 	enemy.set_meta("campaign_enemy_name", enemy_name)
 	get_parent().add_child(enemy)
 
