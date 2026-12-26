@@ -17,6 +17,7 @@ var left_button: Button
 var right_button: Button
 var jump_button: Button
 var attack_button: Button
+var skill_button: Button
 var region_label: Label
 var story_label: Label
 var health_label: Label
@@ -41,7 +42,7 @@ func _ready() -> void:
 	campaign_director.start(player, ui_layer)
 
 func _setup_input() -> void:
-	for action in ["move_left", "move_right", "jump", "attack"]:
+	for action in ["move_left", "move_right", "jump", "attack", "skill"]:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
 	_add_key("move_left", KEY_A)
@@ -53,6 +54,7 @@ func _setup_input() -> void:
 	_add_key("jump", KEY_UP)
 	_add_key("attack", KEY_J)
 	_add_key("attack", KEY_K)
+	_add_key("skill", KEY_L)
 
 func _add_key(action: String, key: Key) -> void:
 	var event := InputEventKey.new()
@@ -164,7 +166,7 @@ func _build_world() -> void:
 
 	if GameState.hints_enabled:
 		var hint := Label.new()
-		hint.text = "Andar: A/D ou setas   •   Pular: espaço   •   Atacar: J/K"
+		hint.text = "Andar: A/D ou setas   •   Pular: espaço   •   Atacar: J/K   •   Habilidade: L"
 		hint.position = Vector2(34, 145)
 		hint.add_theme_font_size_override("font_size", 15)
 		hint.add_theme_color_override("font_color", Color("#b5c9e3"))
@@ -280,6 +282,7 @@ func _build_touch_controls() -> void:
 	right_button = _make_button(layer, "▶", Vector2(124, -112), Vector2(86, 76), "right")
 	jump_button = _make_button(layer, "PULAR", Vector2(-118, -112), Vector2(104, 76), "jump")
 	attack_button = _make_button(layer, "ATACAR", Vector2(-238, -112), Vector2(108, 76), "attack")
+	skill_button = _make_button(layer, "HABILIDADE", Vector2(-358, -112), Vector2(112, 76), "skill")
 
 func _make_button(layer: CanvasLayer, caption: String, offset: Vector2, size: Vector2, action: String) -> Button:
 	var button := Button.new()
@@ -300,7 +303,7 @@ func _make_button(layer: CanvasLayer, caption: String, offset: Vector2, size: Ve
 	return button
 
 func _press_action(action: String) -> void:
-	var mapped := "move_left" if action == "left" else ("move_right" if action == "right" else ("jump" if action == "jump" else "attack"))
+	var mapped := "move_left" if action == "left" else ("move_right" if action == "right" else ("jump" if action == "jump" else ("skill" if action == "skill" else "attack")))
 	Input.action_press(mapped)
 
 func _release_action(action: String) -> void:
