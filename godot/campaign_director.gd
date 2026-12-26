@@ -10,10 +10,6 @@ var running := false
 var area_index := 0
 var area_label: Label
 
-# Limite de inimigos comuns ativos para manter desempenho estável em Android.
-const MAX_COMMON_ENEMIES_ACTIVE := 4
-const SPAWN_INTERVAL := 0.12
-
 # Hordas maiores e aleatórias: o total aumenta nas áreas e nas regiões seguintes.
 const AREA_COUNTS := [
 	Vector2i(8, 12),
@@ -76,17 +72,13 @@ func _run_horde(enemy_names: Array, total_count: int) -> void:
 	var wave_number := 0
 	while spawned < total_count and running:
 		wave_number += 1
-		var wave_size := mini(randi_range(3, MAX_COMMON_ENEMIES_ACTIVE), total_count - spawned)
-		_set_title("ÁREA %d/3 — ONDA %d | RESTAM %d" % [area_index, wave_number, total_count - spawned])
+		var wave_size := mini(randi_range(4, 6), total_count - spawned)
+		_set_title("ÁREA %d/3 — ONDA %d | %d INIMIGOS" % [area_index, wave_number, total_count - spawned])
 		var composition := _build_wave_composition(wave_size)
 		for i in range(wave_size):
-			if not running:
-				return
 			var enemy_name := str(enemy_names.pick_random())
 			_spawn_common(enemy_name, i, str(composition[i]))
 			spawned += 1
-			if i < wave_size - 1:
-				await get_tree().create_timer(SPAWN_INTERVAL).timeout
 		await _wait_until_clear()
 		if not running:
 			return
