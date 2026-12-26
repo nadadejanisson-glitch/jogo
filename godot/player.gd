@@ -3,6 +3,10 @@ extends CharacterBody2D
 signal attack_performed(damage: int)
 signal health_changed(current: int, maximum: int)
 signal died
+signal weapon_changed(weapon_name: String)
+
+const PlayerProjectileScript = preload("res://player_projectile.gd")
+const WeaponSystem = preload("res://weapon_system.gd")
 
 @export var speed: float = 280.0
 @export var jump_velocity: float = -560.0
@@ -19,6 +23,8 @@ var facing_direction: float = 1.0
 var attack_cooldown: float = 0.0
 var is_attacking: bool = false
 var death_emitted: bool = false
+var weapon_name: String = ""
+var weapon_data: Dictionary = {}
 
 func apply_character_data(data: Resource) -> void:
 	if data == null:
@@ -41,6 +47,14 @@ func apply_character_data(data: Resource) -> void:
 	$Visual.color = data.get("primary_color")
 	health_changed.emit(current_health, max_health)
 
+func apply_weapon(selected_weapon: String) -> void:
+	weapon_name = selected_weapon
+	weapon_data = WeaponSystem.get_weapon(weapon_name)
+	if weapon_data.is_empty():
+		weapon_name = WeaponSystem.roll_weapon(GameState.selected_class, GameState.current_region_id)
+		weapon_data = WeaponSystem.get_weapon(weapon_name)
+	weapon_changed.emit(weapon_name)
+
 func _physics_process(delta: float) -> void:
 	if current_health <= 0:
 		return
@@ -61,11 +75,16 @@ func _physics_process(delta: float) -> void:
 func try_attack() -> void:
 	if attack_cooldown > 0.0 or is_attacking:
 		return
-	attack_cooldown = attack_interval
+	var speed_multiplier := float(weapon_data.get("speed", 1.0))
+	var damage := roundi(float(attack_power) * float(weapon_data.get("damage", 1.0)))
+	attack_cooldown = attack_interval * speed_multiplier
 	is_attacking = true
-	attack_performed.emit(attack_power)
+	attack_performed.emit(damage)
 	_show_attack_effect()
-	_hit_nearby_enemies()
+	if bool(weapon_data.get("projectile", false)):
+		_fire_weapon_projectiles(damage)
+	else:
+		_hit_nearby_enemies(damage)
 	await get_tree().create_timer(0.12).timeout
 	is_attacking = false
 
@@ -77,28 +96,44 @@ func _show_attack_effect() -> void:
 		Vector2(48, 8), Vector2(0, 15)
 	])
 	effect.position = Vector2(35.0 * facing_direction, -4.0)
-	effect.color = Color(0.75, 0.9, 1.0, 0.85)
 	effect.scale.x = facing_direction
+	effect.scale.y = clampf(float(weapon_data.get("range", 100.0)) / 110.0, 0.8, 1.6)
+	effect.color = Color(0.75, 0.9, 1.0, 0.85)
 	add_child(effect)
 	var tween := create_tween()
 	tween.tween_property(effect, "modulate:a", 0.0, 0.12)
 	tween.tween_callback(effect.queue_free)
 
-func _hit_nearby_enemies() -> void:
+func _fire_weapon_projectiles(damage: int) -> void:
+	var amount := int(weapon_data.get("count", 1))
+	var spread := float(weapon_data.get("spread", 0.0))
+	var projectile_range := float(weapon_data.get("range", 390.0))
+	for index in range(amount):
+		var offset := float(index) - float(amount - 1) / 2.0
+		var projectile = PlayerProjectileScript.new()
+		projectile.damage = damage
+		projectile.speed = 520.0
+		projectile.lifetime = projectile_range / projectile.speed
+		projectile.direction = Vector2(facing_direction, 0.0).rotated(offset * spread)
+		get_tree().current_scene.add_child(projectile)
+		projectile.global_position = global_position + Vector2(34.0 * facing_direction, -12.0)
+
+func _hit_nearby_enemies(damage: int) -> void:
 	var attack_area := Area2D.new()
 	attack_area.collision_layer = 0
 	attack_area.collision_mask = 2
-	attack_area.position = Vector2(48.0 * facing_direction, -4.0)
+	var reach := float(weapon_data.get("range", 100.0))
+	attack_area.position = Vector2(reach * 0.52 * facing_direction, -4.0)
 	var hit_shape := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
-	rectangle.size = Vector2(76, 54)
+	rectangle.size = Vector2(reach, 62)
 	hit_shape.shape = rectangle
 	attack_area.add_child(hit_shape)
 	add_child(attack_area)
 	await get_tree().physics_frame
 	for target in attack_area.get_overlapping_bodies():
 		if target.is_in_group("enemies") and target.has_method("take_damage"):
-			target.take_damage(attack_power)
+			target.take_damage(damage)
 	attack_area.queue_free()
 
 func receive_damage(incoming_damage: int) -> void:
