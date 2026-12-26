@@ -1,6 +1,7 @@
 extends SceneTree
 
 const RegionCatalog = preload("res://region_data.gd")
+const LevelDesign = preload("res://level_design.gd")
 const CampaignContent = preload("res://campaign_content.gd")
 const WeaponSystem = preload("res://weapon_system.gd")
 const RelicSystem = preload("res://run_relics.gd")
@@ -23,6 +24,11 @@ func _initialize() -> void:
 			failures.append("Região %d sem nome." % region_id)
 		if RegionCatalog.get_platform_layout(region_id).is_empty():
 			failures.append("Região %d sem plataformas." % region_id)
+		var stage: Dictionary = LevelDesign.get_stage(region_id)
+		if stage.get("rooms", []).size() != 3 or stage.get("room_order", []).size() != 3:
+			failures.append("Região %d não possui três salas conectadas." % region_id)
+		if str(stage.get("stage_id", "")).is_empty() or int(stage.get("region_id", 0)) != region_id:
+			failures.append("Stage inválido na região %d." % region_id)
 		if RegionCatalog.get_reward_options(region_id).size() != 2:
 			failures.append("Região %d não possui duas recompensas." % region_id)
 		var campaign_region: Dictionary = CampaignContent.get_region(region_id)
