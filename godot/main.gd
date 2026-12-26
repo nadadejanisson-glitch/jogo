@@ -19,6 +19,8 @@ var attack_button: Button
 var region_label: Label
 var story_label: Label
 var health_label: Label
+var relic_label: Label
+var gold_label: Label
 var route_panel: PanelContainer
 var ui_layer: CanvasLayer
 
@@ -115,6 +117,21 @@ func _build_world() -> void:
 	stats.add_theme_color_override("font_color", Color("#b5c9e3"))
 	ui_layer.add_child(stats)
 
+	relic_label = Label.new()
+	relic_label.position = Vector2(34, 164)
+	relic_label.size = Vector2(1000, 24)
+	relic_label.add_theme_font_size_override("font_size", 14)
+	relic_label.add_theme_color_override("font_color", Color("#d8c6ff"))
+	ui_layer.add_child(relic_label)
+	_update_relic_hud()
+
+	gold_label = Label.new()
+	gold_label.position = Vector2(1040, 24)
+	gold_label.add_theme_font_size_override("font_size", 18)
+	gold_label.add_theme_color_override("font_color", Color("#ffd58a"))
+	ui_layer.add_child(gold_label)
+	_update_gold_hud()
+
 	health_label = Label.new()
 	health_label.position = Vector2(34, 126)
 	health_label.add_theme_font_size_override("font_size", 18)
@@ -137,6 +154,15 @@ func _build_world() -> void:
 		hint.add_theme_font_size_override("font_size", 15)
 		hint.add_theme_color_override("font_color", Color("#b5c9e3"))
 		ui_layer.add_child(hint)
+
+func _update_relic_hud() -> void:
+	if is_instance_valid(relic_label):
+		var names := ", ".join(GameState.run_relics)
+		relic_label.text = "RELÍQUIAS (%d/6): %s" % [GameState.run_relics.size(), names if not names.is_empty() else "Nenhuma"]
+
+func _update_gold_hud() -> void:
+	if is_instance_valid(gold_label):
+		gold_label.text = "OURO: %d" % GameState.run_gold
 
 func _on_player_health_changed(current: int, maximum: int) -> void:
 	if is_instance_valid(health_label):
