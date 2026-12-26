@@ -54,6 +54,9 @@ func apply_weapon(selected_weapon: String) -> void:
 	if weapon_data.is_empty():
 		weapon_name = WeaponSystem.roll_weapon(GameState.selected_class, GameState.current_region_id)
 		weapon_data = WeaponSystem.get_weapon(weapon_name)
+	if GameState.current_weapon_name != weapon_name:
+		GameState.current_weapon_name = weapon_name
+		GameState.save_game()
 	weapon_changed.emit(weapon_name)
 
 func _physics_process(delta: float) -> void:
