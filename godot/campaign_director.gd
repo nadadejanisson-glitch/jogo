@@ -77,6 +77,7 @@ func _spawn_common(enemy_name: String, index: int) -> void:
 	var enemy := EnemyScript.new()
 	enemy.enemy_kind = _kind_for_enemy_name(enemy_name)
 	enemy.campaign_display_name = enemy_name
+	enemy.campaign_region_id = GameState.current_region_id
 	# Formação em colunas e fileiras para evitar sobreposição nas hordas.
 	var column := index % 8
 	var row := int(index / 8)
