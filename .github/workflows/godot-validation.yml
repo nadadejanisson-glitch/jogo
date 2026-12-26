@@ -1,0 +1,27 @@
+name: Godot validation
+
+on:
+  push:
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-validation.yml"
+  pull_request:
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-validation.yml"
+
+jobs:
+  parse-project:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.8.0
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+
+      - name: Import and parse project
+        run: godot --headless --editor --path godot --quit
