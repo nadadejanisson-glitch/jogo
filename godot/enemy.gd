@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-@export_enum("Normal", "Rapido", "Brutamontes") var enemy_kind: String = "Normal"
+@export_enum("Normal", "Rapido", "Brutamontes", "Voador", "Saltador", "Guardiao") var enemy_kind: String = "Normal"
 @export var max_health: int = 180
 @export var move_speed: float = 95.0
 @export var contact_damage: int = 18
@@ -12,6 +12,8 @@ var body_size := Vector2(42, 54)
 var body_color := Color("#bd5264")
 var target: Node2D
 var attack_cooldown: float = 0.0
+var jump_cooldown: float = 0.0
+var hover_time: float = 0.0
 var gravity: float = float(ProjectSettings.get_setting("physics/2d/default_gravity"))
 var visual: Polygon2D
 var health_bar: ColorRect
@@ -28,6 +30,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	jump_cooldown = maxf(0.0, jump_cooldown - delta)
+	hover_time += delta
 	if not is_instance_valid(target):
 		target = get_tree().get_first_node_in_group("player")
 	if is_instance_valid(target):
@@ -43,10 +47,15 @@ func _physics_process(delta: float) -> void:
 				attack_cooldown = attack_cooldown_time
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta)
-	if not is_on_floor():
+	if enemy_kind == "Voador":
+		velocity.y = sin(hover_time * 3.0) * 35.0
+	elif not is_on_floor():
 		velocity.y += gravity * delta
 	else:
 		velocity.y = 0.0
+		if enemy_kind == "Saltador" and jump_cooldown <= 0.0 and is_instance_valid(target):
+			velocity.y = -430.0
+			jump_cooldown = 1.5
 	move_and_slide()
 
 func take_damage(amount: int) -> void:
@@ -73,6 +82,30 @@ func _apply_archetype() -> void:
 			attack_cooldown_time = 1.8
 			body_size = Vector2(58, 68)
 			body_color = Color("#7957a6")
+		"Voador":
+			max_health = 145
+			move_speed = 105.0
+			contact_damage = 16
+			attack_distance = 62.0
+			attack_cooldown_time = 1.25
+			body_size = Vector2(46, 38)
+			body_color = Color("#55b9c7")
+		"Saltador":
+			max_health = 165
+			move_speed = 85.0
+			contact_damage = 22
+			attack_distance = 52.0
+			attack_cooldown_time = 1.35
+			body_size = Vector2(40, 48)
+			body_color = Color("#83bd65")
+		"Guardiao":
+			max_health = 420
+			move_speed = 42.0
+			contact_damage = 36
+			attack_distance = 70.0
+			attack_cooldown_time = 2.0
+			body_size = Vector2(64, 72)
+			body_color = Color("#6484b8")
 		_:
 			max_health = 180
 			move_speed = 95.0
