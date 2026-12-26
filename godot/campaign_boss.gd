@@ -76,6 +76,7 @@ func _root_stomp_attack() -> void:
 	# Duas ondas rasteiras saem do impacto em sentidos opostos.
 	for direction in [Vector2.LEFT, Vector2.RIGHT]:
 		_fire(direction, 360.0, contact_damage)
+	attack_timer = 1.2
 	attack_in_progress = false
 
 func _spore_swarm_attack(aim: Vector2) -> void:
@@ -87,6 +88,7 @@ func _spore_swarm_attack(aim: Vector2) -> void:
 		return
 	for angle in [-0.55, -0.25, 0.0, 0.25, 0.55]:
 		_fire(aim.rotated(angle), 175.0, contact_damage, 0.32)
+	attack_timer = 2.0
 	attack_in_progress = false
 
 func _do_regional_miniboss_pattern(aim: Vector2) -> void:
