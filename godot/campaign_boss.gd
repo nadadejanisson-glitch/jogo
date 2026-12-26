@@ -82,6 +82,7 @@ func _root_stomp_attack() -> void:
 func _spore_swarm_attack(aim: Vector2) -> void:
 	attack_in_progress = true
 	velocity.x = 0.0
+	global_position.x = 640.0
 	# A pausa de dois segundos dá ao jogador tempo para ler o ataque.
 	await get_tree().create_timer(2.0).timeout
 	if not is_instance_valid(self) or defeated_once or not is_instance_valid(target):
