@@ -36,6 +36,36 @@ const CHARACTER_STORIES := {
 	}
 }
 
+# Campanha dividida em três atos: começo, desenvolvimento e conclusão.
+# Cada região tem três grupos de inimigos, um para cada área da fase.
+const AREA_ENEMIES := {
+	1: [["Slime Musgoso", "Goblin Batedor", "Rastejante de Musgo"], ["Lobo Cinzento", "Cogumelo Esporífero", "Vespa Zumbidora"], ["Arqueiro Espinho-Seco", "Flor Carnívora", "Guardião de Tronco"]],
+	2: [["Sapo de Lodo", "Lesma Lamacenta", "Mosquito do Brejo"], ["Lagarto Lodoso", "Aranha do Pântano", "Caranguejo de Lodo"], ["Cogumelo Roxo", "Mariposa Esporífera", "Devorador de Lodo"]],
+	3: [["Rato de Mina", "Autômato Quebrado", "Morcego de Minério"], ["Escaravelho de Ferro", "Aranha de Engrenagem", "Arqueiro Mecânico"], ["Broca Ambulante", "Sentinela Enferrujada", "Golem de Sucata"]],
+	4: [["Cabra Rochosa", "Lagarto de Penhasco", "Aranha de Pedra"], ["Harpia Cinzenta", "Corvo das Alturas", "Morcego do Abismo"], ["Gárgula Rachada", "Planador do Vento", "Sentinela do Penhasco"]],
+	5: [["Caranguejo de Coral", "Peixe-Lâmina", "Cavalo-Marinho Selvagem"], ["Guerreiro Afogado", "Enguia Abissal", "Polvo das Ruínas"], ["Água-Viva Azul", "Concha Andante", "Guardião Coralino"]],
+	6: [["Diabrete de Cinzas", "Soldado Carbonizado", "Escorpião de Cinzas"], ["Cão de Magma", "Morcego de Brasa", "Golem Vulcânico"], ["Arqueiro da Fornalha", "Máscara Incandescente", "Cavaleiro Carbonizado"]],
+	7: [["Lobo da Neve", "Goblin Congelado", "Aranha Cristalina"], ["Esqueleto Glacial", "Morcego de Gelo", "Urso da Tundra"], ["Arqueiro da Nevasca", "Espírito de Gelo", "Troll Congelado"]],
+	8: [["Broto Espinhoso", "Semente Saltadora", "Besouro de Rosas"], ["Aranha de Espinhos", "Cipó Andante", "Mariposa Violeta"], ["Fada Crepuscular", "Flor Mordedora", "Trepadeira Colossal"]],
+	9: [["Aranha Prismática", "Besouro de Cristal", "Lagarto Cristalino"], ["Morcego Prismático", "Escorpião Prismático", "Golem Fragmentado"], ["Fragmento Flutuante", "Arqueiro de Quartzo", "Sentinela de Cristal"]],
+	10: [["Soldado do Eclipse", "Cão das Sombras", "Morcego Sombrio"], ["Assassino Umbral", "Cavaleiro Caído", "Corvo Eclipse"], ["Arqueiro Negro", "Espectro da Fortaleza", "Construto Umbral"]],
+	11: [["Fragmento do Vazio", "Aranha do Nada", "Inseto Dimensional"], ["Tentáculo Errante", "Cavaleiro Desfeito", "Espectro Cósmico"], ["Olho Errante", "Arqueiro Nulo", "Golem do Nada"]]
+}
+
+static func get_act_name(region_id: int) -> String:
+	if region_id <= 3:
+		return "ATO I — O DESPERTAR"
+	if region_id <= 7:
+		return "ATO II — A RUPTURA"
+	return "ATO III — O FIM DO VAZIO"
+
+static func get_area_enemies(region_id: int, area_number: int) -> Array:
+	var region_areas: Array = AREA_ENEMIES.get(region_id, [])
+	var index := clampi(area_number - 1, 0, 2)
+	if region_areas.size() > index:
+		return region_areas[index].duplicate()
+	return get_common_enemies(region_id)
+
 static func get_region(region_id: int) -> Dictionary:
 	return REGIONS.get(region_id, REGIONS[1]).duplicate(true)
 
