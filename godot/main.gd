@@ -1,6 +1,7 @@
 extends Node2D
 
 const PlayerScript = preload("res://player.gd")
+const EnemyScript = preload("res://enemy.gd")
 const MAGE_DATA = preload("res://data/classes/mago.tres")
 const TANK_DATA = preload("res://data/classes/tank.tres")
 const BALANCED_DATA = preload("res://data/classes/equilibrado.tres")
@@ -17,6 +18,7 @@ func _ready() -> void:
 	_setup_input()
 	_build_world()
 	_build_player()
+	_build_enemy()
 	_build_touch_controls()
 
 func _setup_input() -> void:
@@ -139,6 +141,7 @@ func _build_player() -> void:
 	player = CharacterBody2D.new()
 	player.set_script(PlayerScript)
 	player.position = Vector2(140, 570)
+	player.add_to_group("player")
 
 	var collision := CollisionShape2D.new()
 	var capsule := CapsuleShape2D.new()
@@ -165,6 +168,13 @@ func _build_player() -> void:
 	player.add_child(hood)
 	add_child(player)
 	player.apply_character_data(data)
+
+
+func _build_enemy() -> void:
+	var enemy := CharacterBody2D.new()
+	enemy.set_script(EnemyScript)
+	enemy.position = Vector2(520, 570)
+	add_child(enemy)
 
 func _build_touch_controls() -> void:
 	var layer := CanvasLayer.new()
