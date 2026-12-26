@@ -139,6 +139,7 @@ const CAMPAIGN_PROFILES := {
 
 func _apply_campaign_profile() -> void:
 	if not CAMPAIGN_PROFILES.has(campaign_display_name):
+		_apply_region_scaling()
 		return
 	var profile: Array = CAMPAIGN_PROFILES[campaign_display_name]
 	enemy_kind = str(profile[0])
@@ -148,7 +149,13 @@ func _apply_campaign_profile() -> void:
 	contact_damage = maxi(3, roundi(float(contact_damage) * scale))
 	move_speed *= clampf(1.0 + (scale - 1.0) * 0.35, 0.75, 1.12)
 	attack_cooldown_time = maxf(0.7, attack_cooldown_time / clampf(scale, 0.8, 1.2))
+	_apply_region_scaling()
 
+func _apply_region_scaling() -> void:
+	var region_factor := 1.0 + float(maxi(0, campaign_region_id - 1)) * 0.055
+	max_health = roundi(float(max_health) * region_factor)
+	contact_damage = roundi(float(contact_damage) * (1.0 + float(maxi(0, campaign_region_id - 1)) * 0.035))
+	move_speed *= 1.0 + float(maxi(0, campaign_region_id - 1)) * 0.008
 
 func _apply_archetype() -> void:
 	uses_projectiles = false
