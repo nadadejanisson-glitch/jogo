@@ -1,193 +1,140 @@
-extends Control
+extends Node2D
 
-const BG := Color("#071326")
-const PANEL := Color("#101f38")
-const GOLD := Color("#e4bd70")
-const BLUE := Color("#3f9be8")
+const PlayerScript = preload("res://player.gd")
+const SKY := Color("#101d36")
+const FLOOR_COLOR := Color("#33465f")
+const BLUE := Color("#5bc0ff")
 
-var round_number := 1
-var team_energy := 60
-var status_label: Label
-var round_label: Label
-var energy_label: Label
+var player: CharacterBody2D
+var left_button: Button
+var right_button: Button
+var jump_button: Button
 
 func _ready() -> void:
-	_build_screen()
+	_setup_input()
+	_build_world()
+	_build_player()
+	_build_touch_controls()
 
-func _build_screen() -> void:
+func _setup_input() -> void:
+	for action in ["move_left", "move_right", "jump"]:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+	_add_key("move_left", KEY_A)
+	_add_key("move_left", KEY_LEFT)
+	_add_key("move_right", KEY_D)
+	_add_key("move_right", KEY_RIGHT)
+	_add_key("jump", KEY_SPACE)
+	_add_key("jump", KEY_W)
+	_add_key("jump", KEY_UP)
+
+func _add_key(action: String, key: Key) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	InputMap.action_add_event(action, event)
+
+func _build_world() -> void:
 	var background := ColorRect.new()
-	background.color = BG
+	background.color = SKY
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(background)
 
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 36)
-	margin.add_theme_constant_override("margin_right", 36)
-	margin.add_theme_constant_override("margin_top", 24)
-	margin.add_theme_constant_override("margin_bottom", 24)
-	add_child(margin)
+	_add_platform(Vector2(640, 680), Vector2(1280, 80), FLOOR_COLOR)
+	_add_platform(Vector2(410, 520), Vector2(230, 28), Color("#405d7d"))
+	_add_platform(Vector2(790, 405), Vector2(230, 28), Color("#405d7d"))
+	_add_platform(Vector2(1080, 295), Vector2(190, 28), Color("#405d7d"))
 
-	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 18)
-	margin.add_child(layout)
+	var title := Label.new()
+	title.text = "MAGO • TESTE DE MOVIMENTO"
+	title.position = Vector2(32, 24)
+	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", Color("#e8f2ff"))
+	layer.add_child(title)
 
-	var heading := Label.new()
-	heading.text = "GUERREIRO DA ESPADA AZUL"
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_color_override("font_color", GOLD)
-	heading.add_theme_font_size_override("font_size", 34)
-	layout.add_child(heading)
+	var hint := Label.new()
+	hint.text = "Andar: A/D ou setas   •   Pular: espaço"
+	hint.position = Vector2(34, 66)
+	hint.add_theme_font_size_override("font_size", 17)
+	hint.add_theme_color_override("font_color", Color("#b5c9e3"))
+	layer.add_child(hint)
 
-	var subtitle := Label.new()
-	subtitle.text = "AVENTURA • EDIÇÃO ANDROID NATIVA • GODOT"
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_color_override("font_color", Color("#9db4d2"))
-	subtitle.add_theme_font_size_override("font_size", 15)
-	layout.add_child(subtitle)
+func _add_platform(pos: Vector2, size: Vector2, color: Color) -> void:
+	var body := StaticBody2D.new()
+	body.position = pos
+	var shape := CollisionShape2D.new()
+	var rectangle := RectangleShape2D.new()
+	rectangle.size = size
+	shape.shape = rectangle
+	body.add_child(shape)
+	var visual := Polygon2D.new()
+	visual.polygon = PackedVector2Array([
+		Vector2(-size.x / 2, -size.y / 2), Vector2(size.x / 2, -size.y / 2),
+		Vector2(size.x / 2, size.y / 2), Vector2(-size.x / 2, size.y / 2)
+	])
+	visual.color = color
+	body.add_child(visual)
+	add_child(body)
 
-	var divider := HSeparator.new()
-	layout.add_child(divider)
+func _build_player() -> void:
+	player = CharacterBody2D.new()
+	player.set_script(PlayerScript)
+	player.position = Vector2(140, 570)
+	var collision := CollisionShape2D.new()
+	var capsule := CapsuleShape2D.new()
+	capsule.radius = 17.0
+	capsule.height = 58.0
+	collision.shape = capsule
+	player.add_child(collision)
 
-	var party_title := Label.new()
-	party_title.text = "SEU GRUPO"
-	party_title.add_theme_color_override("font_color", GOLD)
-	party_title.add_theme_font_size_override("font_size", 22)
-	layout.add_child(party_title)
+	var visual := Polygon2D.new()
+	visual.name = "Visual"
+	visual.polygon = PackedVector2Array([
+		Vector2(-18, -28), Vector2(18, -28), Vector2(15, 20),
+		Vector2(27, 28), Vector2(-27, 28), Vector2(-15, 20)
+	])
+	visual.color = Color("#8c72df")
+	player.add_child(visual)
 
-	var party := HBoxContainer.new()
-	party.add_theme_constant_override("separation", 14)
-	party.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	layout.add_child(party)
-	_add_character_card(party, "KAEL", "O Portador da Lâmina Azul", 100, 100)
-	_add_character_card(party, "PYRAXIS", "O Sábio das Chamas", 86, 100)
-	_add_character_card(party, "BORIN", "O Escudo de Ferro", 120, 120)
+	var hood := Polygon2D.new()
+	hood.polygon = PackedVector2Array([
+		Vector2(-18, -24), Vector2(0, -43), Vector2(18, -24),
+		Vector2(12, -8), Vector2(-12, -8)
+	])
+	hood.color = Color("#c4b6ff")
+	player.add_child(hood)
+	add_child(player)
 
-	var info := PanelContainer.new()
-	info.add_theme_stylebox_override("panel", _panel_style())
-	layout.add_child(info)
-	var info_row := HBoxContainer.new()
-	info_row.add_theme_constant_override("separation", 24)
-	info.add_child(info_row)
+func _build_touch_controls() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	left_button = _make_button(layer, "◀", Vector2(28, -112), Vector2(86, 76), "left")
+	right_button = _make_button(layer, "▶", Vector2(124, -112), Vector2(86, 76), "right")
+	jump_button = _make_button(layer, "PULAR", Vector2(-118, -112), Vector2(104, 76), "jump")
 
-	round_label = _info_label("Turno: 1")
-	energy_label = _info_label("Energia: 60")
-	info_row.add_child(round_label)
-	info_row.add_child(energy_label)
-
-	status_label = Label.new()
-	status_label.text = "A aventura está pronta. Escolha uma ação para continuar."
-	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status_label.add_theme_color_override("font_color", Color("#e5eaf2"))
-	status_label.add_theme_font_size_override("font_size", 18)
-	layout.add_child(status_label)
-
-	var actions := HBoxContainer.new()
-	actions.alignment = BoxContainer.ALIGNMENT_CENTER
-	actions.add_theme_constant_override("separation", 14)
-	layout.add_child(actions)
-	_add_action_button(actions, "EXPLORAR", _explore)
-	_add_action_button(actions, "PROTEGER O GRUPO", _protect)
-	_add_action_button(actions, "RECUPERAR ENERGIA", _recover)
-
-	var footer := Label.new()
-	footer.text = "PRÉ-VERSÃO GODOT 0.5.0 • PROJETO EM RECONSTRUÇÃO"
-	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer.add_theme_color_override("font_color", Color("#7188a7"))
-	footer.add_theme_font_size_override("font_size", 12)
-	layout.add_child(footer)
-
-func _add_character_card(parent: HBoxContainer, hero_name: String, role: String, hp: int, max_hp: int) -> void:
-	var card := PanelContainer.new()
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", _panel_style())
-	parent.add_child(card)
-
-	var content := VBoxContainer.new()
-	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_theme_constant_override("separation", 10)
-	card.add_child(content)
-
-	var name_label := Label.new()
-	name_label.text = hero_name
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.add_theme_color_override("font_color", GOLD)
-	name_label.add_theme_font_size_override("font_size", 23)
-	content.add_child(name_label)
-
-	var role_label := Label.new()
-	role_label.text = role
-	role_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	role_label.add_theme_color_override("font_color", Color("#b9c8dc"))
-	role_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(role_label)
-
-	var hp_label := Label.new()
-	hp_label.text = "VIGOR  %d / %d" % [hp, max_hp]
-	hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hp_label.add_theme_color_override("font_color", Color("#80d6a1"))
-	content.add_child(hp_label)
-
-func _info_label(value: String) -> Label:
-	var label := Label.new()
-	label.text = value
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_color_override("font_color", GOLD)
-	label.add_theme_font_size_override("font_size", 18)
-	return label
-
-func _add_action_button(parent: HBoxContainer, caption: String, callback: Callable) -> void:
+func _make_button(layer: CanvasLayer, caption: String, offset: Vector2, size: Vector2, action: String) -> Button:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(230, 58)
-	button.add_theme_font_size_override("font_size", 17)
-	button.add_theme_color_override("font_color", Color.WHITE)
-	button.add_theme_stylebox_override("normal", _button_style(BLUE))
-	button.add_theme_stylebox_override("hover", _button_style(Color("#65b6fa")))
-	button.add_theme_stylebox_override("pressed", _button_style(Color("#2465a0")))
-	button.pressed.connect(callback)
-	parent.add_child(button)
+	button.custom_minimum_size = size
+	button.add_theme_font_size_override("font_size", 22)
+	button.anchor_left = 0.0 if action != "jump" else 1.0
+	button.anchor_right = button.anchor_left
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
+	button.offset_left = offset.x
+	button.offset_right = offset.x + size.x
+	button.offset_top = offset.y
+	button.offset_bottom = offset.y + size.y
+	button.button_down.connect(_press_action.bind(action))
+	button.button_up.connect(_release_action.bind(action))
+	layer.add_child(button)
+	return button
 
-func _panel_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL
-	style.border_color = Color("#304968")
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(12)
-	style.content_margin_left = 18
-	style.content_margin_right = 18
-	style.content_margin_top = 16
-	style.content_margin_bottom = 16
-	return style
+func _press_action(action: String) -> void:
+	var mapped := "move_left" if action == "left" else ("move_right" if action == "right" else "jump")
+	Input.action_press(mapped)
 
-func _button_style(color: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.set_corner_radius_all(10)
-	style.content_margin_left = 16
-	style.content_margin_right = 16
-	style.content_margin_top = 12
-	style.content_margin_bottom = 12
-	return style
-
-func _explore() -> void:
-	round_number += 1
-	team_energy = maxi(0, team_energy - 5)
-	status_label.text = "Você avançou para uma nova área. O caminho continua à frente."
-	_update_info()
-
-func _protect() -> void:
-	team_energy = mini(100, team_energy + 8)
-	status_label.text = "O grupo se reorganizou e está mais preparado para seguir."
-	_update_info()
-
-func _recover() -> void:
-	team_energy = mini(100, team_energy + 15)
-	status_label.text = "O grupo descansou por um instante e recuperou energia."
-	_update_info()
-
-func _update_info() -> void:
-	round_label.text = "Turno: %d" % round_number
-	energy_label.text = "Energia: %d" % team_energy
+func _release_action(action: String) -> void:
+	var mapped := "move_left" if action == "left" else ("move_right" if action == "right" else "jump")
+	Input.action_release(mapped)
