@@ -80,9 +80,8 @@ func _build_world() -> void:
 	background_layer.add_child(background)
 
 	_add_platform(Vector2(640, 680), Vector2(1280, 80), FLOOR_COLOR)
-	_add_platform(Vector2(410, 520), Vector2(230, 28), Color("#405d7d"))
-	_add_platform(Vector2(790, 405), Vector2(230, 28), Color("#405d7d"))
-	_add_platform(Vector2(1080, 295), Vector2(190, 28), Color("#405d7d"))
+	for platform in RegionCatalog.get_platform_layout(GameState.current_region_id):
+		_add_platform(platform["position"], platform["size"], Color("#405d7d"))
 
 	ui_layer = CanvasLayer.new()
 	ui_layer.layer = 1
