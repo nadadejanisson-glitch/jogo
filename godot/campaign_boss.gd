@@ -1,0 +1,115 @@
+extends CharacterBody2D
+signal defeated
+
+const ProjectileScript = preload("res://projectile.gd")
+
+@export var boss_name: String = "Guardião"
+@export var is_miniboss: bool = false
+@export var max_health: int = 900
+@export var contact_damage: int = 24
+
+var current_health: int
+var target: Node2D
+var attack_timer := 1.8
+var pattern_index := 0
+var gravity := float(ProjectSettings.get_setting("physics/2d/default_gravity"))
+var health_fill: ColorRect
+var visual: Polygon2D
+var defeated_once := false
+
+func _ready() -> void:
+	current_health = max_health
+	collision_layer = 2
+	collision_mask = 1
+	add_to_group("enemies")
+	target = get_tree().get_first_node_in_group("player")
+	_build_visual()
+
+func _physics_process(delta: float) -> void:
+	if defeated_once:
+		return
+	if not is_instance_valid(target):
+		target = get_tree().get_first_node_in_group("player")
+	if not is_on_floor():
+		velocity.y += gravity * delta
+	else:
+		velocity.y = 0.0
+	if is_instance_valid(target):
+		var dx := target.global_position.x - global_position.x
+		visual.scale.x = signf(dx) if dx != 0.0 else visual.scale.x
+		velocity.x = clampf(dx, -1.0, 1.0) * (42.0 if is_miniboss else 28.0)
+	attack_timer -= delta
+	if attack_timer <= 0.0 and is_instance_valid(target):
+		_do_attack()
+		attack_timer = (2.0 if is_miniboss else 1.55) if current_health > max_health * 0.5 else (1.5 if is_miniboss else 1.15)
+	move_and_slide()
+
+func _do_attack() -> void:
+	pattern_index += 1
+	var aim := (target.global_position - global_position).normalized()
+	if is_miniboss:
+		if pattern_index % 2 == 0:
+			_fire(aim, 300.0, contact_damage)
+		else:
+			_fire(Vector2(signf(aim.x), -0.12), 360.0, contact_damage)
+		return
+	match pattern_index % 3:
+		0:
+			# Investida telegrafada: deslocamento rápido em direção ao jogador.
+			velocity.x = signf(aim.x) * 560.0
+			_fire(Vector2(signf(aim.x), -0.18), 250.0, contact_damage)
+		1:
+			# Rajada de orbes em leque.
+			for angle in [-0.35, 0.0, 0.35]:
+				_fire(aim.rotated(angle), 245.0, contact_damage)
+		2:
+			# Duas ondas rasteiras que podem ser evitadas com salto.
+			_fire(Vector2.LEFT, 330.0, contact_damage)
+			_fire(Vector2.RIGHT, 330.0, contact_damage)
+
+func _fire(direction: Vector2, projectile_speed: float, damage: int) -> void:
+	var projectile := ProjectileScript.new()
+	projectile.direction = direction.normalized()
+	projectile.speed = projectile_speed
+	projectile.damage = damage
+	projectile.global_position = global_position + Vector2(0, -24)
+	get_tree().current_scene.add_child(projectile)
+
+func take_damage(amount: int) -> void:
+	if defeated_once:
+		return
+	current_health = maxi(0, current_health - maxi(0, amount))
+	if health_fill:
+		health_fill.size.x = 180.0 * float(current_health) / float(max_health)
+	if current_health <= 0:
+		defeated_once = true
+		defeated.emit()
+		queue_free()
+
+func _build_visual() -> void:
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(94, 104) if not is_miniboss else Vector2(72, 82)
+	collision.shape = shape
+	add_child(collision)
+	visual = Polygon2D.new()
+	visual.polygon = PackedVector2Array([Vector2(-48,-52),Vector2(38,-52),Vector2(58,-8),Vector2(38,52),Vector2(-42,52),Vector2(-58,-8)])
+	visual.color = Color("#a65c42") if not is_miniboss else Color("#8c9a55")
+	add_child(visual)
+	var title := Label.new()
+	title.text = boss_name
+	title.position = Vector2(-100, -92)
+	title.size = Vector2(200, 24)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 15)
+	add_child(title)
+	var bar_back := ColorRect.new()
+	bar_back.position = Vector2(-90, -72)
+	bar_back.size = Vector2(180, 9)
+	bar_back.color = Color("#302633")
+	add_child(bar_back)
+	health_fill = ColorRect.new()
+	health_fill.position = bar_back.position
+	health_fill.size = bar_back.size
+	health_fill.color = Color("#dc654e")
+	add_child(health_fill)
