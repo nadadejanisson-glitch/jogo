@@ -4,7 +4,9 @@ const SETTINGS_PATH := "user://settings.cfg"
 const SAVE_PATH := "user://savegame.json"
 const RegionCatalog = preload("res://region_data.gd")
 const RelicSystem = preload("res://run_relics.gd")
+const WeaponSystem = preload("res://weapon_system.gd")
 signal run_gold_changed(value: int)
+signal weapon_changed(weapon_name: String)
 
 var selected_class: String = "Mago"
 var sound_enabled: bool = true
@@ -19,6 +21,7 @@ var route_history: Array[int] = []
 var chosen_rewards: Dictionary = {}
 var run_relics: Array[String] = []
 var run_gold: int = 0
+var current_weapon_name: String = ""
 var memory_fragments: int = 0
 var permanent_upgrades: Dictionary = {"vitalidade":0,"defesa":0,"mobilidade":0}
 
@@ -78,6 +81,7 @@ func start_new_run() -> void:
 	chosen_rewards.clear()
 	run_relics.clear()
 	run_gold = 0
+	current_weapon_name = WeaponSystem.roll_weapon(selected_class, 1)
 	save_game()
 
 func get_available_routes() -> Array:
@@ -111,6 +115,17 @@ func add_run_relic(relic_name: String) -> bool:
 	if run_relics.size() >= 6:
 		run_relics.pop_front()
 	run_relics.append(relic_name)
+	save_game()
+	return true
+
+func try_weapon_drop() -> bool:
+	if randf() > 0.035:
+		return false
+	var candidate := WeaponSystem.roll_weapon(selected_class, current_region_id)
+	if candidate.is_empty() or WeaponSystem.get_rank(candidate) <= WeaponSystem.get_rank(current_weapon_name):
+		return false
+	current_weapon_name = candidate
+	weapon_changed.emit(current_weapon_name)
 	save_game()
 	return true
 
@@ -151,6 +166,7 @@ func save_game() -> bool:
 		"chosen_rewards": chosen_rewards,
 		"run_relics": run_relics,
 		"run_gold": run_gold,
+		"current_weapon_name": current_weapon_name,
 		"memory_fragments": memory_fragments,
 		"permanent_upgrades": permanent_upgrades
 	}
@@ -192,6 +208,9 @@ func load_game() -> bool:
 	for relic in parsed.get("run_relics", []):
 		run_relics.append(str(relic))
 	run_gold = maxi(0, int(parsed.get("run_gold", 0)))
+	current_weapon_name = str(parsed.get("current_weapon_name", ""))
+	if WeaponSystem.get_rank(current_weapon_name) < 0:
+		current_weapon_name = WeaponSystem.roll_weapon(selected_class, current_region_id)
 	memory_fragments = maxi(0, int(parsed.get("memory_fragments", 0)))
 	var saved_upgrades: Variant = parsed.get("permanent_upgrades", {})
 	if saved_upgrades is Dictionary:
