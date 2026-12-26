@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://character_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+class_id = "Tank"
+display_name = "Tank"
+max_health = 150
+move_speed = 210.0
+jump_velocity = -500.0
+attack_power = 28
+defense = 9
+ability_name = "Impacto Sísmico"
+ability_description = "Prepara um golpe pesado de curto alcance."
+primary_color = Color(0.298039, 0.611765, 0.513725, 1)
+secondary_color = Color(0.596078, 0.823529, 0.729412, 1)
