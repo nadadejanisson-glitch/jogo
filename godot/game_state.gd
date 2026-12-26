@@ -14,6 +14,9 @@ var current_region_id: int = 1
 var completed_regions: Array[int] = []
 var route_history: Array[int] = []
 var chosen_rewards: Dictionary = {}
+var run_relics: Array[String] = []
+var run_gold: int = 0
+var memory_fragments: int = 0
 
 func _ready() -> void:
 	load_settings()
@@ -58,6 +61,8 @@ func start_new_run() -> void:
 	completed_regions.clear()
 	route_history.clear()
 	chosen_rewards.clear()
+	run_relics.clear()
+	run_gold = 0
 	save_game()
 
 func get_available_routes() -> Array:
@@ -66,6 +71,9 @@ func get_available_routes() -> Array:
 func complete_current_region(reward_name: String = "") -> void:
 	if not completed_regions.has(current_region_id):
 		completed_regions.append(current_region_id)
+		memory_fragments += 1
+		if not reward_name.is_empty():
+			add_run_relic(reward_name)
 	if not reward_name.is_empty():
 		chosen_rewards[str(current_region_id)] = reward_name
 	save_game()
@@ -78,13 +86,30 @@ func choose_next_region(region_id: int) -> bool:
 	save_game()
 	return true
 
+func add_run_relic(relic_name: String) -> void:
+	if run_relics.has(relic_name):
+		return
+	if run_relics.size() >= 6:
+		run_relics.pop_front()
+	run_relics.append(relic_name)
+	save_game()
+
+func add_run_gold(amount: int) -> void:
+	run_gold += maxi(0, amount)
+
+func get_run_relic_bonus() -> Dictionary:
+	return RunRelics.get_bonus(run_relics)
+
 func save_game() -> bool:
 	var data := {
 		"selected_class": selected_class,
 		"current_region_id": current_region_id,
 		"completed_regions": completed_regions,
 		"route_history": route_history,
-		"chosen_rewards": chosen_rewards
+		"chosen_rewards": chosen_rewards,
+		"run_relics": run_relics,
+		"run_gold": run_gold,
+		"memory_fragments": memory_fragments
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
@@ -119,4 +144,9 @@ func load_game() -> bool:
 			route_history.append(region_id)
 	var saved_rewards: Variant = parsed.get("chosen_rewards", {})
 	chosen_rewards = saved_rewards.duplicate(true) if saved_rewards is Dictionary else {}
+	run_relics.clear()
+	for relic in parsed.get("run_relics", []):
+		run_relics.append(str(relic))
+	run_gold = maxi(0, int(parsed.get("run_gold", 0)))
+	memory_fragments = maxi(0, int(parsed.get("memory_fragments", 0)))
 	return true
