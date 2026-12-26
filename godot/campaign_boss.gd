@@ -17,6 +17,7 @@ var gravity := float(ProjectSettings.get_setting("physics/2d/default_gravity"))
 var health_fill: ColorRect
 var visual: Polygon2D
 var defeated_once := false
+var attack_in_progress := false
 
 func _ready() -> void:
 	current_health = max_health
@@ -40,7 +41,7 @@ func _physics_process(delta: float) -> void:
 		visual.scale.x = signf(dx) if dx != 0.0 else visual.scale.x
 		velocity.x = clampf(dx, -1.0, 1.0) * (42.0 if is_miniboss else 28.0)
 	attack_timer -= delta
-	if attack_timer <= 0.0 and is_instance_valid(target):
+	if attack_timer <= 0.0 and is_instance_valid(target) and not attack_in_progress:
 		_do_attack()
 		attack_timer = (2.0 if is_miniboss else 1.55) if current_health > max_health * 0.5 else (1.5 if is_miniboss else 1.15)
 	move_and_slide()
@@ -48,10 +49,42 @@ func _physics_process(delta: float) -> void:
 func _do_attack() -> void:
 	pattern_index += 1
 	var aim := (target.global_position - global_position).normalized()
+	if not is_miniboss and region_id == 1:
+		_root_stomp_attack()
+		return
+	if not is_miniboss and region_id == 2:
+		_spore_swarm_attack(aim)
+		return
 	if is_miniboss:
 		_do_regional_miniboss_pattern(aim)
 		return
 	_do_regional_boss_pattern(aim)
+
+func _root_stomp_attack() -> void:
+	attack_in_progress = true
+	velocity.x = 0.0
+	global_position.x = 640.0
+	velocity.y = -650.0
+	await get_tree().create_timer(0.45).timeout
+	while is_instance_valid(self) and not is_on_floor():
+		await get_tree().physics_frame
+	if not is_instance_valid(self) or defeated_once:
+		return
+	# Duas ondas rasteiras saem do impacto em sentidos opostos.
+	for direction in [Vector2.LEFT, Vector2.RIGHT]:
+		_fire(direction, 360.0, contact_damage)
+	attack_in_progress = false
+
+func _spore_swarm_attack(aim: Vector2) -> void:
+	attack_in_progress = true
+	velocity.x = 0.0
+	# A pausa de dois segundos dá ao jogador tempo para ler o ataque.
+	await get_tree().create_timer(2.0).timeout
+	if not is_instance_valid(self) or defeated_once or not is_instance_valid(target):
+		return
+	for angle in [-0.55, -0.25, 0.0, 0.25, 0.55]:
+		_fire(aim.rotated(angle), 175.0, contact_damage, 0.32)
+	attack_in_progress = false
 
 func _do_regional_miniboss_pattern(aim: Vector2) -> void:
 	match region_id:
