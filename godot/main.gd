@@ -31,6 +31,7 @@ var ui_layer: CanvasLayer
 var campaign_director: Node
 var game_over_shown: bool = false
 var parallax_backdrop
+var active_room_id: String = ""
 
 func _ready() -> void:
 	GameState.run_gold_changed.connect(_on_run_gold_changed)
@@ -87,12 +88,11 @@ func _build_world() -> void:
 	parallax_backdrop.z_index = -1
 	add_child(parallax_backdrop)
 
-	_add_platform(Vector2(640, 680), Vector2(1280, 80), FLOOR_COLOR)
-	# Limites invisíveis impedem o personagem e os inimigos de saírem da arena.
 	_add_boundary_wall(Vector2(-24, 360), Vector2(48, 900))
 	_add_boundary_wall(Vector2(1304, 360), Vector2(48, 900))
-	for platform in stage.get("platforms", []):
-		_add_platform(platform["position"], platform["size"], Color("#405d7d"))
+	activate_room(1)
+	# Limites invisíveis impedem o personagem e os inimigos de saírem da arena.
+
 
 	ui_layer = CanvasLayer.new()
 	ui_layer.layer = 1
@@ -223,8 +223,21 @@ func _attack_label(interval: float) -> String:
 		return "Lento"
 	return "Rápido"
 
+func activate_room(area_number: int) -> void:
+	var room: Dictionary = LevelDesign.get_room_definition(GameState.current_region_id, area_number)
+	active_room_id = str(room.get("id", ""))
+	for old in get_tree().get_nodes_in_group("room_geometry"):
+		if is_instance_valid(old):
+			old.queue_free()
+	_add_platform(Vector2(640, 680), Vector2(1280, 80), FLOOR_COLOR)
+	for platform in room.get("platforms", []):
+		_add_platform(platform["position"], platform["size"], Color("#405d7d"))
+	if is_instance_valid(player):
+		player.position = room.get("entry", Vector2(140, 610))
+
 func _add_platform(pos: Vector2, size: Vector2, color: Color) -> void:
 	var body := StaticBody2D.new()
+	body.add_to_group("room_geometry")
 	body.position = pos
 	var shape := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
