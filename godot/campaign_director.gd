@@ -20,7 +20,7 @@ const AREA_COUNTS := [
 func start(player_node: Node2D, ui_layer: CanvasLayer) -> void:
 	player = player_node
 	area_label = Label.new()
-	area_label.position = Vector2(32, 218)
+	area_label.position = Vector2(32, 274)
 	area_label.add_theme_font_size_override("font_size", 20)
 	area_label.add_theme_color_override("font_color", Color("#ffd58a"))
 	ui_layer.add_child(area_label)
