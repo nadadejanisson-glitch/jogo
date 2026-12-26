@@ -59,6 +59,12 @@ func _run_region() -> void:
 		await _run_horde(enemy_names, total_count)
 		if not running:
 			return
+		if area_index < 3:
+			var main := get_parent()
+			if main.has_method("show_area_event"):
+				await main.show_area_event(area_index)
+			if not running:
+				return
 		if area_index == 3:
 			await _spawn_boss(str(region.get("miniboss", "Miniboss")), true)
 			if not running:
