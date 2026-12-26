@@ -25,3 +25,9 @@ jobs:
 
       - name: Import and parse project
         run: godot --headless --editor --path godot --quit
+
+      - name: Test campaign data and weapons
+        run: godot --headless --path godot --script res://tests/data_smoke_test.gd
+
+      - name: Start main scene headlessly
+        run: godot --headless --path godot --quit-after 15 res://Main.tscn
