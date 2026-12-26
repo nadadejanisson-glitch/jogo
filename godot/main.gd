@@ -25,6 +25,7 @@ var route_panel: PanelContainer
 var ui_layer: CanvasLayer
 
 func _ready() -> void:
+	GameState.run_gold_changed.connect(_on_run_gold_changed)
 	_setup_input()
 	_build_world()
 	_build_player()
@@ -157,12 +158,15 @@ func _build_world() -> void:
 
 func _update_relic_hud() -> void:
 	if is_instance_valid(relic_label):
-		var names := ", ".join(GameState.run_relics)
+		var names := " • ".join(PackedStringArray(GameState.run_relics))
 		relic_label.text = "RELÍQUIAS (%d/6): %s" % [GameState.run_relics.size(), names if not names.is_empty() else "Nenhuma"]
 
 func _update_gold_hud() -> void:
 	if is_instance_valid(gold_label):
 		gold_label.text = "OURO: %d" % GameState.run_gold
+
+func _on_run_gold_changed(value: int) -> void:
+	_update_gold_hud()
 
 func _on_player_health_changed(current: int, maximum: int) -> void:
 	if is_instance_valid(health_label):
