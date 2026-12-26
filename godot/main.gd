@@ -241,7 +241,9 @@ func _build_route_panel() -> void:
 func show_route_choice() -> void:
 	var region := RegionCatalog.get_region(GameState.current_region_id)
 	var routes: Array = GameState.get_available_routes()
+	var rewards: Array = RegionCatalog.get_reward_options(GameState.current_region_id)
 	if routes.is_empty():
+		GameState.complete_current_region()
 		_show_campaign_complete()
 		return
 	for child in route_panel.get_children():
@@ -250,19 +252,21 @@ func show_route_choice() -> void:
 	content.add_theme_constant_override("separation", 14)
 	route_panel.add_child(content)
 	var heading := Label.new()
-	heading.text = "CHEFE DERROTADO! ESCOLHA A PRÓXIMA REGIÃO"
+	heading.text = "CHEFE DERROTADO! ESCOLHA SUA RECOMPENSA"
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(heading)
-	for route_id in routes:
+	for index in range(rewards.size()):
+		var reward_name := str(rewards[index])
+		var route_id := int(routes[min(index, routes.size() - 1)])
 		var button := Button.new()
-		button.text = "REGIÃO %02d — %s" % [int(route_id), RegionCatalog.get_region_name(int(route_id))]
-		button.custom_minimum_size = Vector2(420, 54)
-		button.pressed.connect(_on_route_selected.bind(int(route_id)))
+		button.text = "%s  →  Região %02d: %s" % [reward_name, route_id, RegionCatalog.get_region_name(route_id)]
+		button.custom_minimum_size = Vector2(420, 62)
+		button.pressed.connect(_on_reward_route_selected.bind(reward_name, route_id))
 		content.add_child(button)
 	route_panel.visible = true
-	GameState.complete_current_region()
 
-func _on_route_selected(region_id: int) -> void:
+func _on_reward_route_selected(reward_name: String, region_id: int) -> void:
+	GameState.complete_current_region(reward_name)
 	if GameState.choose_next_region(region_id):
 		get_tree().reload_current_scene()
 
