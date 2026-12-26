@@ -71,11 +71,12 @@ func _build_world() -> void:
 	layer.add_child(title)
 
 	var stats := Label.new()
-	stats.text = "Vida: %d   Ataque: %d   Defesa: %d   Velocidade: %d" % [
+	stats.text = "Vida: %d   Dano: %d   Defesa: %d   Velocidade: %s   Ritmo de ataque: %s" % [
 		int(data.get("max_health")),
 		int(data.get("attack_power")),
 		int(data.get("defense")),
-		int(data.get("move_speed"))
+		_speed_label(float(data.get("move_speed"))),
+		_attack_label(float(data.get("attack_interval")))
 	]
 	stats.position = Vector2(34, 66)
 	stats.add_theme_font_size_override("font_size", 17)
@@ -98,6 +99,20 @@ func _build_world() -> void:
 		hint.add_theme_font_size_override("font_size", 15)
 		hint.add_theme_color_override("font_color", Color("#b5c9e3"))
 		layer.add_child(hint)
+
+func _speed_label(value: float) -> String:
+	if value <= 200.0:
+		return "Lenta"
+	if value >= 300.0:
+		return "Rápida"
+	return "Normal"
+
+func _attack_label(interval: float) -> String:
+	if interval <= 0.3:
+		return "Muito rápido"
+	if interval >= 0.9:
+		return "Lento"
+	return "Rápido"
 
 func _add_platform(pos: Vector2, size: Vector2, color: Color) -> void:
 	var body := StaticBody2D.new()
