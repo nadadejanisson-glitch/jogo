@@ -32,6 +32,7 @@ func start(player_node: Node2D, ui_layer: CanvasLayer) -> void:
 
 func stop() -> void:
 	running = false
+	_clear_enemy_projectiles()
 	for node in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(node):
 			continue
@@ -43,6 +44,11 @@ func stop() -> void:
 		if is_instance_valid(trap):
 			trap.queue_free()
 	active_traps.clear()
+
+func _clear_enemy_projectiles() -> void:
+	for projectile in get_tree().get_nodes_in_group("enemy_projectiles"):
+		if is_instance_valid(projectile):
+			projectile.queue_free()
 
 func _run_region() -> void:
 	var region: Dictionary = Content.get_region(GameState.current_region_id)
@@ -60,6 +66,11 @@ func _run_region() -> void:
 		if not running:
 			return
 		if area_index < 3:
+			for trap in active_traps:
+				if is_instance_valid(trap):
+					trap.queue_free()
+			active_traps.clear()
+			_clear_enemy_projectiles()
 			var main := get_parent()
 			if main.has_method("show_area_event"):
 				await main.show_area_event(area_index)
