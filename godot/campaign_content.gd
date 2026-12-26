@@ -75,6 +75,10 @@ static func get_character_story(hero_class: String, region_id: int) -> String:
 	var index := clampi(region_id - 1, 0, chapters.size() - 1)
 	return str(chapters[index])
 
+static func get_character_ending(hero_class: String) -> String:
+	var story: Dictionary = CHARACTER_STORIES.get(hero_class, CHARACTER_STORIES["Mago"])
+	return str(story.get("ending", "Sua jornada termina com uma nova escolha."))
+
 static func get_route_text(region_id: int, reward_name: String) -> String:
 	var region := get_region(region_id)
 	var route_text: Dictionary = region.get("route_text", {})
