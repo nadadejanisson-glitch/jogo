@@ -104,7 +104,8 @@ func _traps_for_region(region_id: int) -> Array:
 		8: return ["Espinhos", "Raizes"]
 		9: return ["Cristal", "Cristal"]
 		10: return ["FendaUmbral", "Rajada"]
-		_: return ["PulsoVazio", "FendaUmbral"]
+		11: return ["PulsoVazio", "FendaUmbral"]
+		_: return ["Raizes", "Espinhos"]
 
 func _spawn_common(enemy_name: String, index: int) -> void:
 	var enemy := EnemyScript.new()
