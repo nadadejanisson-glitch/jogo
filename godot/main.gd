@@ -30,7 +30,7 @@ var route_panel: PanelContainer
 var ui_layer: CanvasLayer
 var campaign_director: Node
 var game_over_shown: bool = false
-var parallax_backdrop: Node2D
+var parallax_backdrop
 
 func _ready() -> void:
 	GameState.run_gold_changed.connect(_on_run_gold_changed)
@@ -83,8 +83,7 @@ func _build_world() -> void:
 	background_layer.add_child(background)
 
 	var stage: Dictionary = LevelDesign.get_stage(GameState.current_region_id)
-	parallax_backdrop = Node2D.new()
-	parallax_backdrop.set_script(ParallaxBackdropScript)
+	parallax_backdrop = ParallaxBackdropScript.new()
 	parallax_backdrop.z_index = -1
 	add_child(parallax_backdrop)
 
