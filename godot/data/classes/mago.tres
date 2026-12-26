@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://character_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+class_id = "Mago"
+display_name = "Mago"
+max_health = 80
+move_speed = 300.0
+jump_velocity = -560.0
+attack_power = 22
+defense = 2
+ability_name = "Disparo Arcano"
+ability_description = "Concentra energia e atinge inimigos a distância."
+primary_color = Color(0.54902, 0.447059, 0.87451, 1)
+secondary_color = Color(0.768627, 0.713725, 1, 1)
