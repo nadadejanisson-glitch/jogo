@@ -5,6 +5,8 @@ const PlayerScript = preload("res://player.gd")
 const EnemyScript = preload("res://enemy.gd")
 const CampaignDirectorScript = preload("res://campaign_director.gd")
 const RegionCatalog = preload("res://region_data.gd")
+const LevelDesign = preload("res://level_design.gd")
+const ParallaxBackdropScript = preload("res://parallax_backdrop.gd")
 const CampaignContent = preload("res://campaign_content.gd")
 const MAGE_DATA = preload("res://data/classes/mago.tres")
 const TANK_DATA = preload("res://data/classes/tank.tres")
@@ -28,6 +30,7 @@ var route_panel: PanelContainer
 var ui_layer: CanvasLayer
 var campaign_director: Node
 var game_over_shown: bool = false
+var parallax_backdrop: Node2D
 
 func _ready() -> void:
 	GameState.run_gold_changed.connect(_on_run_gold_changed)
@@ -79,11 +82,17 @@ func _build_world() -> void:
 	add_child(background_layer)
 	background_layer.add_child(background)
 
+	var stage: Dictionary = LevelDesign.get_stage(GameState.current_region_id)
+	parallax_backdrop = Node2D.new()
+	parallax_backdrop.set_script(ParallaxBackdropScript)
+	parallax_backdrop.z_index = -1
+	add_child(parallax_backdrop)
+
 	_add_platform(Vector2(640, 680), Vector2(1280, 80), FLOOR_COLOR)
 	# Limites invisíveis impedem o personagem e os inimigos de saírem da arena.
 	_add_boundary_wall(Vector2(-24, 360), Vector2(48, 900))
 	_add_boundary_wall(Vector2(1304, 360), Vector2(48, 900))
-	for platform in RegionCatalog.get_platform_layout(GameState.current_region_id):
+	for platform in stage.get("platforms", []):
 		_add_platform(platform["position"], platform["size"], Color("#405d7d"))
 
 	ui_layer = CanvasLayer.new()
@@ -276,6 +285,8 @@ func _build_player() -> void:
 	hood.color = data.get("secondary_color")
 	player.add_child(hood)
 	add_child(player)
+	if is_instance_valid(parallax_backdrop):
+		parallax_backdrop.configure(player, GameState.current_region_id)
 	player.apply_character_data(data)
 	player.apply_weapon(GameState.current_weapon_name)
 	_update_weapon_hud()
