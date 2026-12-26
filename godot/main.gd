@@ -18,9 +18,12 @@ func _ready() -> void:
 	_setup_input()
 	_build_world()
 	_build_player()
-	_build_enemy("Normal", Vector2(520, 570))
-	_build_enemy("Rapido", Vector2(820, 570))
-	_build_enemy("Brutamontes", Vector2(1080, 570))
+	_build_enemy("Normal", Vector2(350, 570))
+	_build_enemy("Rapido", Vector2(520, 570))
+	_build_enemy("Brutamontes", Vector2(690, 570))
+	_build_enemy("Voador", Vector2(860, 500))
+	_build_enemy("Saltador", Vector2(1030, 570))
+	_build_enemy("Guardiao", Vector2(1180, 560))
 	_build_touch_controls()
 
 func _setup_input() -> void:
