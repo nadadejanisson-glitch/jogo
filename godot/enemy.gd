@@ -8,6 +8,7 @@ const ProjectileScript = preload("res://projectile.gd")
 @export var contact_damage: int = 18
 @export var attack_distance: float = 58.0
 @export var attack_cooldown_time: float = 1.4
+@export var campaign_display_name: String = ""
 
 var current_health: int = 180
 var body_size := Vector2(42, 54)
@@ -242,6 +243,14 @@ func _build_visual() -> void:
 	])
 	visual.color = body_color
 	add_child(visual)
+	if not campaign_display_name.is_empty():
+		var name_label := Label.new()
+		name_label.text = campaign_display_name
+		name_label.position = Vector2(-65, -body_size.y / 2 - 36)
+		name_label.size = Vector2(130, 20)
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.add_theme_font_size_override("font_size", 11)
+		add_child(name_label)
 
 	var bar_back := ColorRect.new()
 	bar_back.position = Vector2(-24, -body_size.y / 2 - 15)
