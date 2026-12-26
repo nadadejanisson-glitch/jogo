@@ -13,6 +13,9 @@ Atualizado em 25/12/2026.
 - Arma equipada salva no progresso; inimigos comuns podem deixar uma arma de raridade superior.
 - Habilidade ativa própria para cada classe, com recarga e controles por teclado/toque.
 - Campanha com 11 regiões, rotas alternativas, três áreas por região, miniboss e chefe final.
+- Geometria de plataformas própria para cada uma das 11 regiões, pronta para receber os cenários visuais finais.
+- Escalonamento de vida, dano e velocidade dos inimigos conforme a progressão regional.
+- Ataques especiais encadeados dos dois primeiros chefes: salto com ondas de impacto e preparação de dois segundos antes do enxame de esporos teleguiados.
 - Hordas aleatórias preservadas: 12–18, 18–24 e 24–32 inimigos comuns por área, com ondas de 8–12.
 - Inimigos comuns limitados a comportamentos e ataques básicos; padrões especiais exclusivos de minibosses e chefes.
 - Padrões de ataque diferentes por região para minibosses e chefes; o chefe do Pântano usa projéteis lentos com perseguição suave.
@@ -41,7 +44,7 @@ Atualizado em 25/12/2026.
 1. Importar os cenários, sprites, animações, efeitos e sons criados pelo usuário.
 2. Trocar os polígonos temporários por cenas e animações finais.
 3. Ajustar colisões e posições de plataformas depois de importar cada cenário.
-4. Abrir o projeto no Godot 4.8.0 e corrigir qualquer erro que só apareça no parser/runtime. Isso inclui validar os novos ataques com armas e habilidades das classes.
+4. Abrir o projeto no Godot 4.8.0 e corrigir qualquer erro que só apareça no runtime. A validação automática headless de importação/parser já passou no GitHub Actions; isso não substitui o teste jogável de cada mecânica.
 5. Executar as 11 regiões do início ao fim, testando controles, colisões, drops, loja, eventos, salvamento, derrota e finais.
 6. Exportar o APK Android e instalar em aparelho com Android 11 ou superior para validar desempenho, orientação, tela cheia e controles de toque.
 
