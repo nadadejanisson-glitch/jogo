@@ -22,6 +22,7 @@ var story_label: Label
 var health_label: Label
 var relic_label: Label
 var gold_label: Label
+var weapon_label: Label
 var route_panel: PanelContainer
 var ui_layer: CanvasLayer
 var campaign_director: Node
@@ -29,6 +30,7 @@ var game_over_shown: bool = false
 
 func _ready() -> void:
 	GameState.run_gold_changed.connect(_on_run_gold_changed)
+	GameState.weapon_changed.connect(_on_weapon_changed)
 	_setup_input()
 	_build_world()
 	_build_player()
@@ -136,6 +138,15 @@ func _build_world() -> void:
 	ui_layer.add_child(gold_label)
 	_update_gold_hud()
 
+	weapon_label = Label.new()
+	weapon_label.position = Vector2(1040, 54)
+	weapon_label.size = Vector2(220, 54)
+	weapon_label.add_theme_font_size_override("font_size", 14)
+	weapon_label.add_theme_color_override("font_color", Color("#78d7ff"))
+	weapon_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ui_layer.add_child(weapon_label)
+	_update_weapon_hud()
+
 	health_label = Label.new()
 	health_label.position = Vector2(34, 126)
 	health_label.add_theme_font_size_override("font_size", 18)
@@ -170,6 +181,15 @@ func _update_gold_hud() -> void:
 
 func _on_run_gold_changed(value: int) -> void:
 	_update_gold_hud()
+
+func _on_weapon_changed(weapon_name: String) -> void:
+	_update_weapon_hud()
+
+func _update_weapon_hud() -> void:
+	if not is_instance_valid(weapon_label):
+		return
+	var data: Dictionary = preload("res://weapon_system.gd").get_weapon(GameState.current_weapon_name)
+	weapon_label.text = "ARMA: %s\n%s" % [GameState.current_weapon_name, str(data.get("rarity", ""))]
 
 func _on_player_health_changed(current: int, maximum: int) -> void:
 	if is_instance_valid(health_label):
@@ -238,6 +258,7 @@ func _build_player() -> void:
 	player.add_child(hood)
 	add_child(player)
 	player.apply_character_data(data)
+	player.apply_weapon(GameState.current_weapon_name)
 	player.health_changed.connect(_on_player_health_changed)
 	player.died.connect(_on_player_died)
 	_on_player_health_changed(player.current_health, player.max_health)
