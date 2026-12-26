@@ -71,7 +71,7 @@ func _wait_until_clear() -> void:
 	while running:
 		var remaining := 0
 		for enemy in get_tree().get_nodes_in_group("enemies"):
-			if is_instance_valid(enemy) and not enemy is BossScript:
+			if is_instance_valid(enemy):
 				remaining += 1
 		if remaining == 0:
 			return
