@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+@export_enum("Normal", "Rapido", "Brutamontes") var enemy_kind: String = "Normal"
 @export var max_health: int = 180
 @export var move_speed: float = 95.0
 @export var contact_damage: int = 18
@@ -7,6 +8,8 @@ extends CharacterBody2D
 @export var attack_cooldown_time: float = 1.4
 
 var current_health: int = 180
+var body_size := Vector2(42, 54)
+var body_color := Color("#bd5264")
 var target: Node2D
 var attack_cooldown: float = 0.0
 var gravity: float = float(ProjectSettings.get_setting("physics/2d/default_gravity"))
@@ -15,6 +18,7 @@ var health_bar: ColorRect
 var health_fill: ColorRect
 
 func _ready() -> void:
+	_apply_archetype()
 	current_health = max_health
 	collision_layer = 2
 	collision_mask = 1
@@ -51,31 +55,58 @@ func take_damage(amount: int) -> void:
 	if current_health <= 0:
 		queue_free()
 
+func _apply_archetype() -> void:
+	match enemy_kind:
+		"Rapido":
+			max_health = 100
+			move_speed = 155.0
+			contact_damage = 12
+			attack_distance = 44.0
+			attack_cooldown_time = 0.85
+			body_size = Vector2(32, 42)
+			body_color = Color("#e5b84f")
+		"Brutamontes":
+			max_health = 320
+			move_speed = 55.0
+			contact_damage = 30
+			attack_distance = 66.0
+			attack_cooldown_time = 1.8
+			body_size = Vector2(58, 68)
+			body_color = Color("#7957a6")
+		_:
+			max_health = 180
+			move_speed = 95.0
+			contact_damage = 18
+			attack_distance = 58.0
+			attack_cooldown_time = 1.4
+			body_size = Vector2(42, 54)
+			body_color = Color("#bd5264")
+
 func _build_visual() -> void:
 	var collision := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(42, 54)
+	shape.size = body_size
 	collision.shape = shape
 	add_child(collision)
 
 	visual = Polygon2D.new()
 	visual.name = "Visual"
 	visual.polygon = PackedVector2Array([
-		Vector2(-21, -27), Vector2(21, -27), Vector2(25, 12),
-		Vector2(15, 27), Vector2(-15, 27), Vector2(-25, 12)
+		Vector2(-body_size.x / 2, -body_size.y / 2), Vector2(body_size.x / 2, -body_size.y / 2), Vector2(body_size.x / 2 + 4, body_size.y / 2 - 15),
+		Vector2(body_size.x / 2 - 6, body_size.y / 2), Vector2(-body_size.x / 2 + 6, body_size.y / 2), Vector2(-body_size.x / 2 - 4, body_size.y / 2 - 15)
 	])
-	visual.color = Color("#bd5264")
+	visual.color = body_color
 	add_child(visual)
 
 	var bar_back := ColorRect.new()
-	bar_back.position = Vector2(-24, -42)
+	bar_back.position = Vector2(-24, -body_size.y / 2 - 15)
 	bar_back.size = Vector2(48, 6)
 	bar_back.color = Color("#392b3c")
 	add_child(bar_back)
 	health_fill = ColorRect.new()
-	health_fill.position = Vector2(-24, -42)
+	health_fill.position = Vector2(-24, -body_size.y / 2 - 15)
 	health_fill.size = Vector2(48, 6)
-	health_fill.color = Color("#e66a72")
+	health_fill.color = body_color
 	add_child(health_fill)
 
 func _update_health_bar() -> void:
