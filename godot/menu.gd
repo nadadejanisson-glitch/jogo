@@ -10,6 +10,7 @@ var class_select: OptionButton
 var continue_button: Button
 var settings_panel: VBoxContainer
 var sound_toggle: CheckButton
+var fullscreen_toggle: CheckButton
 var hints_toggle: CheckButton
 var language_select: OptionButton
 var settings_button: Button
@@ -102,6 +103,17 @@ func _build_menu() -> void:
 	sound_toggle.toggled.connect(_on_sound_toggled)
 	sound_row.add_child(sound_toggle)
 	settings_panel.add_child(sound_row)
+
+	var fullscreen_row := HBoxContainer.new()
+	var fullscreen_label := Label.new()
+	fullscreen_label.text = "Tela cheia / Fullscreen"
+	fullscreen_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fullscreen_row.add_child(fullscreen_label)
+	fullscreen_toggle = CheckButton.new()
+	fullscreen_toggle.button_pressed = GameState.fullscreen_enabled
+	fullscreen_toggle.toggled.connect(_on_fullscreen_toggled)
+	fullscreen_row.add_child(fullscreen_toggle)
+	settings_panel.add_child(fullscreen_row)
 
 	var language_row := HBoxContainer.new()
 	var language_label := Label.new()
@@ -198,6 +210,9 @@ func _on_settings_pressed() -> void:
 
 func _on_sound_toggled(enabled: bool) -> void:
 	GameState.set_sound_enabled(enabled)
+
+func _on_fullscreen_toggled(enabled: bool) -> void:
+	GameState.set_fullscreen_enabled(enabled)
 
 func _on_language_selected(index: int) -> void:
 	GameState.language = "pt" if index == 0 else "en"
