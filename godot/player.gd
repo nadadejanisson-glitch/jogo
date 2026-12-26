@@ -59,6 +59,11 @@ func apply_weapon(selected_weapon: String) -> void:
 		GameState.save_game()
 	weapon_changed.emit(weapon_name)
 
+func _ready() -> void:
+	# O jogador colide apenas com o cenário; inimigos não podem empurrá-lo nem ser empurrados.
+	collision_layer = 4
+	collision_mask = 1
+
 func _physics_process(delta: float) -> void:
 	if current_health <= 0:
 		return
