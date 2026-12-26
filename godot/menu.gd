@@ -24,6 +24,7 @@ var upgrades_panel: VBoxContainer
 var fragments_label: Label
 
 func _ready() -> void:
+	GameState.load_game()
 	_build_menu()
 	_refresh_continue_button()
 	_refresh_language()
