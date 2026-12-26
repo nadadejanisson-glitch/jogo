@@ -2,6 +2,7 @@ extends Node2D
 
 const PlayerScript = preload("res://player.gd")
 const EnemyScript = preload("res://enemy.gd")
+const CampaignDirectorScript = preload("res://campaign_director.gd")
 const RegionCatalog = preload("res://region_data.gd")
 const MAGE_DATA = preload("res://data/classes/mago.tres")
 const TANK_DATA = preload("res://data/classes/tank.tres")
@@ -16,19 +17,17 @@ var jump_button: Button
 var attack_button: Button
 var region_label: Label
 var route_panel: PanelContainer
+var ui_layer: CanvasLayer
 
 func _ready() -> void:
 	_setup_input()
 	_build_world()
 	_build_player()
-	_build_enemy("Normal", Vector2(350, 570))
-	_build_enemy("Rapido", Vector2(520, 570))
-	_build_enemy("Brutamontes", Vector2(690, 570))
-	_build_enemy("Voador", Vector2(860, 500))
-	_build_enemy("Saltador", Vector2(1030, 570))
-	_build_enemy("Guardiao", Vector2(1180, 560))
 	_build_touch_controls()
 	_build_route_panel()
+	var director := CampaignDirectorScript.new()
+	add_child(director)
+	director.start(player, ui_layer)
 
 func _setup_input() -> void:
 	for action in ["move_left", "move_right", "jump", "attack"]:
@@ -72,9 +71,9 @@ func _build_world() -> void:
 	_add_platform(Vector2(790, 405), Vector2(230, 28), Color("#405d7d"))
 	_add_platform(Vector2(1080, 295), Vector2(190, 28), Color("#405d7d"))
 
-	var layer := CanvasLayer.new()
-	layer.layer = 1
-	add_child(layer)
+	ui_layer = CanvasLayer.new()
+	ui_layer.layer = 1
+	add_child(ui_layer)
 
 	var data := _get_selected_data()
 	var title := Label.new()
@@ -82,14 +81,14 @@ func _build_world() -> void:
 	title.position = Vector2(32, 24)
 	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", Color("#e8f2ff"))
-	layer.add_child(title)
+	ui_layer.add_child(title)
 
 	region_label = Label.new()
 	region_label.text = "REGIÃO %02d — %s" % [GameState.current_region_id, RegionCatalog.get_region_name(GameState.current_region_id)]
 	region_label.position = Vector2(32, 184)
 	region_label.add_theme_font_size_override("font_size", 21)
 	region_label.add_theme_color_override("font_color", Color("#8ee3b2"))
-	layer.add_child(region_label)
+	ui_layer.add_child(region_label)
 
 	var stats := Label.new()
 	stats.text = "Vida: %d   Dano: %d   Defesa: %d   Velocidade: %s   Ritmo de ataque: %s" % [
@@ -102,7 +101,7 @@ func _build_world() -> void:
 	stats.position = Vector2(34, 66)
 	stats.add_theme_font_size_override("font_size", 17)
 	stats.add_theme_color_override("font_color", Color("#b5c9e3"))
-	layer.add_child(stats)
+	ui_layer.add_child(stats)
 
 	var ability := Label.new()
 	ability.text = "Habilidade: %s — %s" % [str(data.get("ability_name")), str(data.get("ability_description"))]
@@ -111,7 +110,7 @@ func _build_world() -> void:
 	ability.add_theme_color_override("font_color", Color("#b5c9e3"))
 	ability.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ability.size = Vector2(900, 48)
-	layer.add_child(ability)
+	ui_layer.add_child(ability)
 
 	if GameState.hints_enabled:
 		var hint := Label.new()
@@ -119,7 +118,7 @@ func _build_world() -> void:
 		hint.position = Vector2(34, 145)
 		hint.add_theme_font_size_override("font_size", 15)
 		hint.add_theme_color_override("font_color", Color("#b5c9e3"))
-		layer.add_child(hint)
+		ui_layer.add_child(hint)
 
 func _speed_label(value: float) -> String:
 	if value <= 200.0:
