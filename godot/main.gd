@@ -307,7 +307,7 @@ func _press_action(action: String) -> void:
 	Input.action_press(mapped)
 
 func _release_action(action: String) -> void:
-	var mapped := "move_left" if action == "left" else ("move_right" if action == "right" else ("jump" if action == "jump" else "attack"))
+	var mapped := "move_left" if action == "left" else ("move_right" if action == "right" else ("jump" if action == "jump" else ("skill" if action == "skill" else "attack")))
 	Input.action_release(mapped)
 
 func _build_route_panel() -> void:
