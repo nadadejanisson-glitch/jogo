@@ -32,6 +32,7 @@ func apply_character_data(data: Resource) -> void:
 	max_health += int(relic_bonus.get("hp", 0))
 	defense += int(relic_bonus.get("defense", 0))
 	speed *= 1.0 + float(relic_bonus.get("speed", 0.0))
+	current_health = max_health
 	ability_name = str(data.get("ability_name"))
 	ability_description = str(data.get("ability_description"))
 	$Visual.color = data.get("primary_color")
