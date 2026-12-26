@@ -316,7 +316,16 @@ func show_route_choice() -> void:
 		button.custom_minimum_size = Vector2(420, 62)
 		button.pressed.connect(_on_reward_route_selected.bind(reward_name, route_id))
 		content.add_child(button)
+	var rest_button := Button.new()
+	rest_button.text = "DESCANSAR — recuperar 40 de vida (15 ouro)"
+	rest_button.custom_minimum_size = Vector2(420, 48)
+	rest_button.pressed.connect(_buy_rest)
+	content.add_child(rest_button)
 	route_panel.visible = true
+
+func _buy_rest() -> void:
+	if GameState.spend_run_gold(15) and is_instance_valid(player):
+		player.heal(40)
 
 func _on_reward_route_selected(reward_name: String, region_id: int) -> void:
 	GameState.complete_current_region(reward_name)
