@@ -88,6 +88,15 @@ func _build_world() -> void:
 	parallax_backdrop.z_index = -1
 	add_child(parallax_backdrop)
 
+	# Centraliza a câmera no mundo 1280x720. Sem Camera2D, a origem do mundo
+	# fica no centro da tela e os objetos posicionados em 0..1280 podem sair da área visível.
+	var game_camera := Camera2D.new()
+	game_camera.name = "GameCamera"
+	game_camera.position = Vector2(640, 360)
+	game_camera.enabled = true
+	add_child(game_camera)
+	game_camera.make_current()
+
 	_add_boundary_wall(Vector2(-24, 360), Vector2(48, 900))
 	_add_boundary_wall(Vector2(1304, 360), Vector2(48, 900))
 	activate_room(1)
