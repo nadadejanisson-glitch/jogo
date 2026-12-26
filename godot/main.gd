@@ -456,7 +456,7 @@ func _show_campaign_complete(final_reward: String = "") -> void:
 	var content := VBoxContainer.new()
 	route_panel.add_child(content)
 	var label := Label.new()
-	label.text = "CAMPANHA CONCLUÍDA! O Soberano do Vazio foi derrotado.\nRelíquia final: %s\nFragmentos de memória: %d" % [final_reward if not final_reward.is_empty() else "Nenhuma", GameState.memory_fragments]
+	label.text = "CAMPANHA CONCLUÍDA! O Soberano do Vazio foi derrotado.\nRelíquia final: %s\nFragmentos de memória: %d\n\n%s" % [final_reward if not final_reward.is_empty() else "Nenhuma", GameState.memory_fragments, CampaignContent.get_character_ending(GameState.selected_class)]
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(label)
 	var back_button := Button.new()
