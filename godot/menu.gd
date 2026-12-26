@@ -18,6 +18,9 @@ var subtitle_label: Label
 var class_label: Label
 var start_button: Button
 var exit_button: Button
+var upgrades_button: Button
+var upgrades_panel: VBoxContainer
+var fragments_label: Label
 
 func _ready() -> void:
 	_build_menu()
@@ -124,6 +127,20 @@ func _build_menu() -> void:
 	hints_row.add_child(hints_toggle)
 	settings_panel.add_child(hints_row)
 
+	upgrades_button = _make_button("")
+	upgrades_button.pressed.connect(_on_upgrades_pressed)
+	content.add_child(upgrades_button)
+
+	upgrades_panel = VBoxContainer.new()
+	upgrades_panel.visible = false
+	upgrades_panel.add_theme_constant_override("separation", 6)
+	content.add_child(upgrades_panel)
+	fragments_label = Label.new()
+	upgrades_panel.add_child(fragments_label)
+	_add_upgrade_button("vitalidade", "Vitalidade: +10 vida máxima por nível")
+	_add_upgrade_button("defesa", "Proteção: +1 defesa por nível")
+	_add_upgrade_button("mobilidade", "Mobilidade: +2% velocidade por nível")
+
 	exit_button = _make_button("")
 	exit_button.pressed.connect(_on_exit_pressed)
 	content.add_child(exit_button)
@@ -147,6 +164,23 @@ func _refresh_language() -> void:
 	continue_button.text = "CONTINUE ADVENTURE" if english else "CONTINUAR AVENTURA"
 	settings_button.text = "SETTINGS" if english else "CONFIGURAÇÕES"
 	exit_button.text = "EXIT" if english else "SAIR"
+	upgrades_button.text = "PERMANENT UPGRADES" if english else "MELHORIAS PERMANENTES"
+
+func _add_upgrade_button(upgrade_id: String, caption: String) -> void:
+	var button := _make_button(caption)
+	button.pressed.connect(_on_upgrade_purchased.bind(upgrade_id))
+	upgrades_panel.add_child(button)
+
+func _refresh_upgrades() -> void:
+	fragments_label.text = "Fragmentos de Memória: %d — custo: 2 por nível" % GameState.memory_fragments
+
+func _on_upgrades_pressed() -> void:
+	upgrades_panel.visible = not upgrades_panel.visible
+	_refresh_upgrades()
+
+func _on_upgrade_purchased(upgrade_id: String) -> void:
+	if GameState.purchase_permanent_upgrade(upgrade_id):
+		_refresh_upgrades()
 
 func _on_start_pressed() -> void:
 	GameState.selected_class = class_select.get_item_text(class_select.selected)
