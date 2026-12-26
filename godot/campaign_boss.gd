@@ -49,12 +49,27 @@ func _do_attack() -> void:
 	pattern_index += 1
 	var aim := (target.global_position - global_position).normalized()
 	if is_miniboss:
-		if pattern_index % 2 == 0:
-			_fire(aim, 300.0, contact_damage)
-		else:
-			_fire(Vector2(signf(aim.x), -0.12), 360.0, contact_damage)
+		_do_regional_miniboss_pattern(aim)
 		return
 	_do_regional_boss_pattern(aim)
+
+func _do_regional_miniboss_pattern(aim: Vector2) -> void:
+	match region_id:
+		1, 8:
+			_fire(aim.rotated(-0.2), 270.0, contact_damage)
+			_fire(aim.rotated(0.2), 270.0, contact_damage)
+		2, 9:
+			_fire(aim, 210.0, contact_damage)
+			_fire(aim.rotated(0.45), 210.0, contact_damage)
+			_fire(aim.rotated(-0.45), 210.0, contact_damage)
+		3, 6, 10:
+			_fire(Vector2(signf(aim.x), -0.25), 340.0, contact_damage)
+		4, 7:
+			_fire(aim.rotated(-0.55), 240.0, contact_damage)
+			_fire(aim.rotated(0.55), 240.0, contact_damage)
+		5, 11:
+			_fire(Vector2.LEFT, 300.0, contact_damage)
+			_fire(Vector2.RIGHT, 300.0, contact_damage)
 
 func _do_regional_boss_pattern(aim: Vector2) -> void:
 	match region_id:
