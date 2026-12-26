@@ -10,6 +10,7 @@ var player: Node2D
 var running := false
 var area_index := 0
 var area_label: Label
+var active_traps: Array[Node2D] = []
 
 # Hordas maiores e aleatórias: o total aumenta nas áreas e nas regiões seguintes.
 const AREA_COUNTS := [
@@ -76,13 +77,34 @@ func _run_horde(enemy_names: Array, total_count: int) -> void:
 			await get_tree().create_timer(0.8).timeout
 
 func _spawn_area_traps(area_number: int) -> void:
-	# Dois perigos por área, em pontos diferentes da arena.
+	# Remove os perigos da área anterior para não acumular armadilhas.
+	for old_trap in active_traps:
+		if is_instance_valid(old_trap):
+			old_trap.queue_free()
+	active_traps.clear()
+	var regional_traps: Array = _traps_for_region(GameState.current_region_id)
+	# Dois obstáculos ambientais por área, em pontos diferentes da arena.
 	for i in range(2):
 		var trap := TrapScript.new()
-		trap.trap_kind = "Vapor" if randf() < 0.35 else "Espinhos"
+		trap.trap_kind = str(regional_traps.pick_random())
 		trap.damage = 12 + GameState.current_region_id
-		trap.position = Vector2(randf_range(340.0, 1120.0), 624.0)
+		trap.position = Vector2(390.0 + float(i) * 430.0 + randf_range(-45.0, 45.0), 624.0)
 		get_parent().add_child(trap)
+		active_traps.append(trap)
+
+func _traps_for_region(region_id: int) -> Array:
+	match region_id:
+		1: return ["Raizes", "Espinhos"]
+		2: return ["Esporos", "Mare"]
+		3: return ["Engrenagens", "Brasa"]
+		4: return ["Rajada", "Rajada"]
+		5: return ["Mare", "Esporos"]
+		6: return ["Brasa", "Engrenagens"]
+		7: return ["Gelo", "Rajada"]
+		8: return ["Espinhos", "Raizes"]
+		9: return ["Cristal", "Cristal"]
+		10: return ["FendaUmbral", "Rajada"]
+		_: return ["PulsoVazio", "FendaUmbral"]
 
 func _spawn_common(enemy_name: String, index: int) -> void:
 	var enemy := EnemyScript.new()
