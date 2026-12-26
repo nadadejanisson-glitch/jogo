@@ -78,9 +78,9 @@ func _do_regional_boss_pattern(aim: Vector2) -> void:
 			_fire(Vector2.LEFT, 340.0, contact_damage)
 			_fire(Vector2.RIGHT, 340.0, contact_damage)
 		2:
-			# Nuvem de esporos com orbes de perseguição suave.
+			# Nuvem de esporos: orbes lentos que corrigem a rota em direção ao jogador.
 			for angle in [-0.55, -0.25, 0.0, 0.25, 0.55]:
-				_fire(aim.rotated(angle), 175.0, contact_damage)
+				_fire(aim.rotated(angle), 175.0, contact_damage, 0.32)
 		3:
 			# Disparo em cruz.
 			for direction in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
@@ -127,26 +127,13 @@ func abort_encounter() -> void:
 	defeated.emit()
 	queue_free()
 
-func _unused_legacy_attack_pattern(aim: Vector2) -> void:
-	match pattern_index % 3:
-		0:
-			# Investida telegrafada: deslocamento rápido em direção ao jogador.
-			velocity.x = signf(aim.x) * 560.0
-			_fire(Vector2(signf(aim.x), -0.18), 250.0, contact_damage)
-		1:
-			# Rajada de orbes em leque.
-			for angle in [-0.35, 0.0, 0.35]:
-				_fire(aim.rotated(angle), 245.0, contact_damage)
-		2:
-			# Duas ondas rasteiras que podem ser evitadas com salto.
-			_fire(Vector2.LEFT, 330.0, contact_damage)
-			_fire(Vector2.RIGHT, 330.0, contact_damage)
-
-func _fire(direction: Vector2, projectile_speed: float, damage: int) -> void:
+func _fire(direction: Vector2, projectile_speed: float, damage: int, homing_strength: float = 0.0) -> void:
 	var projectile := ProjectileScript.new()
 	projectile.direction = direction.normalized()
 	projectile.speed = projectile_speed
 	projectile.damage = damage
+	projectile.homing_target = target if homing_strength > 0.0 else null
+	projectile.homing_strength = homing_strength
 	projectile.global_position = global_position + Vector2(0, -24)
 	get_tree().current_scene.add_child(projectile)
 
