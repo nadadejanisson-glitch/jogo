@@ -418,6 +418,7 @@ func _on_player_died() -> void:
 	if game_over_shown:
 		return
 	game_over_shown = true
+	GameState.start_new_run()
 	if is_instance_valid(campaign_director):
 		campaign_director.stop()
 	for child in route_panel.get_children():
