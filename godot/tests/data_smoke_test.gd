@@ -1,6 +1,7 @@
 extends SceneTree
 
 const RegionCatalog = preload("res://region_data.gd")
+const CampaignContent = preload("res://campaign_content.gd")
 const WeaponSystem = preload("res://weapon_system.gd")
 const RelicSystem = preload("res://run_relics.gd")
 const CLASS_RESOURCES := {
@@ -24,6 +25,12 @@ func _initialize() -> void:
 			failures.append("Região %d sem plataformas." % region_id)
 		if RegionCatalog.get_reward_options(region_id).size() != 2:
 			failures.append("Região %d não possui duas recompensas." % region_id)
+		var campaign_region: Dictionary = CampaignContent.get_region(region_id)
+		if str(campaign_region.get("boss", "")).is_empty() or str(campaign_region.get("miniboss", "")).is_empty():
+			failures.append("Região %d sem chefe ou miniboss definido." % region_id)
+		for area_number in range(1, 4):
+			if CampaignContent.get_area_enemies(region_id, area_number).size() < 3:
+				failures.append("Região %d, área %d, sem variedade suficiente de inimigos." % [region_id, area_number])
 		for next_region in RegionCatalog.get_routes(region_id):
 			if int(next_region) < 1 or int(next_region) > 11:
 				failures.append("Rota inválida saindo da região %d." % region_id)
@@ -44,13 +51,17 @@ func _initialize() -> void:
 		if rarities.size() != 4:
 			failures.append("Classe %s não cobre as quatro raridades." % class_id)
 
+	for class_id in ["Mago", "Tank", "Equilibrado"]:
+		if CampaignContent.get_character_story(class_id, 11).is_empty() or CampaignContent.get_character_ending(class_id).is_empty():
+			failures.append("História ou final ausente para a classe %s." % class_id)
+
 	if RelicSystem.DATA.size() != 22:
 		failures.append("O catálogo deveria conter 22 relíquias.")
 	if RelicSystem.get_bonus([]).get("hp", -1) != 0:
 		failures.append("Bônus de relíquias vazio deveria ser zero.")
 
 	if failures.is_empty():
-		print("SMOKE TEST OK: 11 regiões, rotas, recompensas, atributos das classes, 12 armas e 22 relíquias.")
+		print("SMOKE TEST OK: 11 regiões, chefes, minibosses, 33 grupos de inimigos, histórias, atributos, 12 armas e 22 relíquias.")
 		quit(0)
 	else:
 		for failure in failures:
