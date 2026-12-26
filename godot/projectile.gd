@@ -9,6 +9,7 @@ var homing_target: Node2D
 var homing_strength: float = 0.0
 
 func _ready() -> void:
+	add_to_group("enemy_projectiles")
 	collision_layer = 0
 	collision_mask = 1
 	body_entered.connect(_on_body_entered)
