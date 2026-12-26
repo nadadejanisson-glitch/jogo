@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 signal attack_performed(damage: int)
 signal health_changed(current: int, maximum: int)
+signal died
 
 @export var speed: float = 280.0
 @export var jump_velocity: float = -560.0
@@ -17,6 +18,7 @@ var gravity: float = float(ProjectSettings.get_setting("physics/2d/default_gravi
 var facing_direction: float = 1.0
 var attack_cooldown: float = 0.0
 var is_attacking: bool = false
+var death_emitted: bool = false
 
 func apply_character_data(data: Resource) -> void:
 	if data == null:
@@ -40,6 +42,8 @@ func apply_character_data(data: Resource) -> void:
 	health_changed.emit(current_health, max_health)
 
 func _physics_process(delta: float) -> void:
+	if current_health <= 0:
+		return
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	var direction := Input.get_axis("move_left", "move_right")
 	velocity.x = direction * speed
@@ -103,8 +107,10 @@ func receive_damage(incoming_damage: int) -> void:
 	var final_damage := maxi(1, incoming_damage - defense)
 	current_health = maxi(0, current_health - final_damage)
 	health_changed.emit(current_health, max_health)
-	if current_health == 0:
+	if current_health == 0 and not death_emitted:
+		death_emitted = true
 		set_physics_process(false)
+		died.emit()
 
 func heal(amount: int) -> void:
 	if current_health <= 0 or amount <= 0:
