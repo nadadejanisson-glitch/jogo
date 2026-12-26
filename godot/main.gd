@@ -80,6 +80,9 @@ func _build_world() -> void:
 	background_layer.add_child(background)
 
 	_add_platform(Vector2(640, 680), Vector2(1280, 80), FLOOR_COLOR)
+	# Limites invisíveis impedem o personagem e os inimigos de saírem da arena.
+	_add_boundary_wall(Vector2(-24, 360), Vector2(48, 900))
+	_add_boundary_wall(Vector2(1304, 360), Vector2(48, 900))
 	for platform in RegionCatalog.get_platform_layout(GameState.current_region_id):
 		_add_platform(platform["position"], platform["size"], Color("#405d7d"))
 
@@ -229,11 +232,24 @@ func _add_platform(pos: Vector2, size: Vector2, color: Color) -> void:
 	body.add_child(visual)
 	add_child(body)
 
+func _add_boundary_wall(pos: Vector2, size: Vector2) -> void:
+	var wall := StaticBody2D.new()
+	wall.position = pos
+	wall.collision_layer = 1
+	wall.collision_mask = 0
+	var shape := CollisionShape2D.new()
+	var rectangle := RectangleShape2D.new()
+	rectangle.size = size
+	shape.shape = rectangle
+	wall.add_child(shape)
+	add_child(wall)
+
 func _build_player() -> void:
 	var data := _get_selected_data()
 	player = CharacterBody2D.new()
 	player.set_script(PlayerScript)
-	player.position = Vector2(140, 570)
+	# Nasce apoiado no piso principal, dentro dos limites da arena.
+	player.position = Vector2(140, 610)
 	player.add_to_group("player")
 
 	var collision := CollisionShape2D.new()
