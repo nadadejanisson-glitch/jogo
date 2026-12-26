@@ -6,11 +6,12 @@
 script = ExtResource("1")
 class_id = "Equilibrado"
 display_name = "Equilibrado"
-max_health = 110
-move_speed = 260.0
+max_health = 155
+move_speed = 320.0
 jump_velocity = -540.0
-attack_power = 24
-defense = 5
+attack_power = 83
+attack_interval = 0.28
+defense = 25
 ability_name = "Corte de Energia"
 ability_description = "Executa um ataque equilibrado com alcance médio."
 primary_color = Color(0.831373, 0.607843, 0.294118, 1)
