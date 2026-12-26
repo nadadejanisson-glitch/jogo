@@ -5,12 +5,14 @@ const EnemyScript = preload("res://enemy.gd")
 const BossScript = preload("res://campaign_boss.gd")
 const Content = preload("res://campaign_content.gd")
 const TrapScript = preload("res://campaign_trap.gd")
+const LevelDesign = preload("res://level_design.gd")
 
 var player: Node2D
 var running := false
 var area_index := 0
 var area_label: Label
 var active_traps: Array[Node2D] = []
+var current_room: Dictionary = {}
 
 # Hordas maiores e aleatórias: o total aumenta nas áreas e nas regiões seguintes.
 const AREA_COUNTS := [
@@ -54,10 +56,14 @@ func _run_region() -> void:
 	var region: Dictionary = Content.get_region(GameState.current_region_id)
 	for area in range(3):
 		area_index = area + 1
+		current_room = LevelDesign.get_room_definition(GameState.current_region_id, area_index)
+		var main_room_owner := get_parent()
+		if main_room_owner.has_method("activate_room"):
+			main_room_owner.activate_room(area_index)
 		var enemy_names: Array = Content.get_area_enemies(GameState.current_region_id, area_index)
 		if enemy_names.is_empty():
 			enemy_names = ["Inimigo da região"]
-		_set_title("%s | ÁREA %d/3 — %s" % [Content.get_act_name(GameState.current_region_id), area_index, str(region.get("name", "Região"))])
+		_set_title("%s | SALA %d/3 — %s" % [Content.get_act_name(GameState.current_region_id), area_index, str(current_room.get("name", region.get("name", "Região")))])
 		_spawn_area_traps(area_index)
 		var limits: Vector2i = AREA_COUNTS[area]
 		var region_bonus: int = int((GameState.current_region_id - 1) / 2)
@@ -119,7 +125,8 @@ func _spawn_area_traps(area_number: int) -> void:
 		var trap := TrapScript.new()
 		trap.trap_kind = str(regional_traps.pick_random())
 		trap.damage = 12 + GameState.current_region_id
-		trap.position = Vector2(390.0 + float(i) * 430.0 + randf_range(-45.0, 45.0), 624.0)
+		var lanes: Array = current_room.get("hazard_lanes", [Vector2(390, 624), Vector2(820, 624)])
+		trap.position = lanes[i % lanes.size()] + Vector2(randf_range(-35.0, 35.0), 0)
 		get_parent().add_child(trap)
 		active_traps.append(trap)
 
@@ -144,10 +151,13 @@ func _spawn_common(enemy_name: String, index: int) -> void:
 	enemy.campaign_display_name = enemy_name
 	enemy.campaign_region_id = GameState.current_region_id
 	# Formação em colunas e fileiras para evitar sobreposição nas hordas.
-	var column := index % 8
-	var row := int(index / 8)
+	var column := index % 7
+	var row := int(index / 7)
+	var left_anchor: Vector2 = current_room.get("spawn_left", Vector2(260, 570))
+	var right_anchor: Vector2 = current_room.get("spawn_right", Vector2(1040, 570))
+	var span := right_anchor.x - left_anchor.x
 	var height_offset := 35.0 if enemy.enemy_kind == "Voador" else 0.0
-	enemy.position = Vector2(260.0 + float(column) * 130.0, 570.0 - float(row) * 78.0 - height_offset)
+	enemy.position = Vector2(left_anchor.x + fmod(float(column) * 113.0 + float(row % 2) * 53.0, span), left_anchor.y - float(row) * 70.0 - height_offset)
 	enemy.set_meta("campaign_enemy_name", enemy_name)
 	get_parent().add_child(enemy)
 
