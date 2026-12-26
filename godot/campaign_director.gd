@@ -51,6 +51,7 @@ func _spawn_common(enemy_name: String, index: int) -> void:
 	var enemy := EnemyScript.new()
 	var kinds := ["Normal", "Rapido", "Brutamontes", "Voador", "Saltador", "Guardiao", "CogumeloEsporifero", "ArqueiroEspinhoSeco"]
 	enemy.enemy_kind = kinds[(GameState.current_region_id + area_index + index) % kinds.size()]
+	enemy.campaign_display_name = enemy_name
 	enemy.position = Vector2(420 + float(index % 4) * 190.0, 570.0 - (35.0 if enemy.enemy_kind == "Voador" else 0.0))
 	enemy.set_meta("campaign_enemy_name", enemy_name)
 	get_parent().add_child(enemy)
