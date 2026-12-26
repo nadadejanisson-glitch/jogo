@@ -32,6 +32,7 @@ func load_settings() -> void:
 		hints_enabled = bool(config.get_value("settings", "hints_enabled", true))
 		fullscreen_enabled = bool(config.get_value("settings", "fullscreen_enabled", true))
 	_apply_sound()
+	_apply_display()
 
 func save_settings() -> void:
 	var config := ConfigFile.new()
@@ -45,6 +46,15 @@ func set_sound_enabled(enabled: bool) -> void:
 	sound_enabled = enabled
 	_apply_sound()
 	save_settings()
+
+func set_fullscreen_enabled(enabled: bool) -> void:
+	fullscreen_enabled = enabled
+	_apply_display()
+	save_settings()
+
+func _apply_display() -> void:
+	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen_enabled else DisplayServer.WINDOW_MODE_WINDOWED
+	DisplayServer.window_set_mode(mode)
 
 func _apply_sound() -> void:
 	if AudioServer.get_bus_count() > 0:
