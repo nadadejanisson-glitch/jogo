@@ -9,6 +9,7 @@ const ProjectileScript = preload("res://projectile.gd")
 @export var attack_distance: float = 58.0
 @export var attack_cooldown_time: float = 1.4
 @export var campaign_display_name: String = ""
+@export var campaign_region_id: int = 1
 
 var current_health: int = 180
 var body_size := Vector2(42, 54)
@@ -26,6 +27,7 @@ var preferred_distance: float = 150.0
 
 func _ready() -> void:
 	_apply_archetype()
+	_apply_campaign_profile()
 	current_health = max_health
 	collision_layer = 2
 	collision_mask = 1
@@ -94,6 +96,44 @@ func take_damage(amount: int) -> void:
 	_update_health_bar()
 	if current_health <= 0:
 		queue_free()
+
+# Perfis dos novos inimigos: derivados dos nove modelos-base da Floresta.
+# Cada nome recebe papel, escala de atributos e, quando indicado, projétil básico.
+const CAMPAIGN_PROFILES := {
+	# Pântano
+	"Sapo de Lodo": ["Saltador", 1.05], "Lesma Lamacenta": ["Brutamontes", 0.72], "Mosquito do Brejo": ["Voador", 0.72], "Lagarto Lodoso": ["Rapido", 0.92], "Aranha do Pântano": ["Normal", 1.05], "Caranguejo de Lodo": ["Brutamontes", 0.9], "Cogumelo Roxo": ["CogumeloEsporifero", 1.0], "Mariposa Esporífera": ["Voador", 0.9], "Devorador de Lodo": ["Guardiao", 0.85],
+	# Minas
+	"Rato de Mina": ["Rapido", 0.72], "Autômato Quebrado": ["Normal", 1.05], "Morcego de Minério": ["Voador", 0.9], "Escaravelho de Ferro": ["Brutamontes", 0.95], "Aranha de Engrenagem": ["Normal", 1.15], "Arqueiro Mecânico": ["ArqueiroEspinhoSeco", 1.1], "Broca Ambulante": ["Brutamontes", 1.15], "Sentinela Enferrujada": ["Guardiao", 1.0], "Golem de Sucata": ["Guardiao", 1.15],
+	# Desfiladeiro
+	"Cabra Rochosa": ["Rapido", 1.0], "Lagarto de Penhasco": ["Rapido", 1.05], "Aranha de Pedra": ["Normal", 1.0], "Harpia Cinzenta": ["Voador", 1.1], "Corvo das Alturas": ["Voador", 0.8], "Morcego do Abismo": ["Voador", 0.95], "Gárgula Rachada": ["Brutamontes", 1.0], "Planador do Vento": ["ArqueiroEspinhoSeco", 0.9], "Sentinela do Penhasco": ["Guardiao", 1.1],
+	# Ruínas
+	"Caranguejo de Coral": ["Brutamontes", 0.95], "Peixe-Lâmina": ["Rapido", 0.95], "Cavalo-Marinho Selvagem": ["Normal", 0.9], "Guerreiro Afogado": ["Normal", 1.2], "Enguia Abissal": ["Rapido", 1.1], "Polvo das Ruínas": ["CogumeloEsporifero", 1.1], "Água-Viva Azul": ["Voador", 1.0], "Concha Andante": ["Guardiao", 0.9], "Guardião Coralino": ["Brutamontes", 1.15],
+	# Cidadela
+	"Diabrete de Cinzas": ["Rapido", 0.8], "Soldado Carbonizado": ["Normal", 1.15], "Escorpião de Cinzas": ["Normal", 1.0], "Cão de Magma": ["Rapido", 1.2], "Morcego de Brasa": ["Voador", 0.95], "Golem Vulcânico": ["Guardiao", 1.2], "Arqueiro da Fornalha": ["ArqueiroEspinhoSeco", 1.15], "Máscara Incandescente": ["FlorCarnivora", 1.0], "Cavaleiro Carbonizado": ["Brutamontes", 1.2],
+	# Tundra
+	"Lobo da Neve": ["Rapido", 1.1], "Goblin Congelado": ["Normal", 0.95], "Aranha Cristalina": ["Normal", 1.0], "Esqueleto Glacial": ["Normal", 1.1], "Morcego de Gelo": ["Voador", 0.9], "Urso da Tundra": ["Guardiao", 1.2], "Arqueiro da Nevasca": ["ArqueiroEspinhoSeco", 1.0], "Espírito de Gelo": ["CogumeloEsporifero", 0.95], "Troll Congelado": ["Brutamontes", 1.25],
+	# Jardim
+	"Broto Espinhoso": ["Normal", 0.8], "Semente Saltadora": ["Saltador", 0.85], "Besouro de Rosas": ["Brutamontes", 0.9], "Aranha de Espinhos": ["Normal", 1.0], "Cipó Andante": ["Normal", 1.1], "Mariposa Violeta": ["Voador", 0.95], "Fada Crepuscular": ["ArqueiroEspinhoSeco", 0.8], "Flor Mordedora": ["FlorCarnivora", 1.1], "Trepadeira Colossal": ["Guardiao", 1.2],
+	# Abismo
+	"Aranha Prismática": ["Normal", 1.1], "Besouro de Cristal": ["Brutamontes", 0.95], "Lagarto Cristalino": ["Rapido", 1.05], "Morcego Prismático": ["Voador", 1.0], "Escorpião Prismático": ["Normal", 1.1], "Golem Fragmentado": ["Guardiao", 1.0], "Fragmento Flutuante": ["ArqueiroEspinhoSeco", 0.75], "Arqueiro de Quartzo": ["ArqueiroEspinhoSeco", 1.1], "Sentinela de Cristal": ["Brutamontes", 1.2],
+	# Fortaleza
+	"Soldado do Eclipse": ["Normal", 1.2], "Cão das Sombras": ["Rapido", 1.05], "Morcego Sombrio": ["Voador", 1.0], "Assassino Umbral": ["Rapido", 1.2], "Cavaleiro Caído": ["Brutamontes", 1.15], "Corvo Eclipse": ["Voador", 1.05], "Arqueiro Negro": ["ArqueiroEspinhoSeco", 1.2], "Espectro da Fortaleza": ["CogumeloEsporifero", 1.05], "Construto Umbral": ["Guardiao", 1.2],
+	# Trono
+	"Fragmento do Vazio": ["Normal", 0.9], "Aranha do Nada": ["Rapido", 1.05], "Inseto Dimensional": ["Rapido", 1.15], "Tentáculo Errante": ["Normal", 1.2], "Cavaleiro Desfeito": ["Brutamontes", 1.2], "Espectro Cósmico": ["Voador", 1.1], "Olho Errante": ["ArqueiroEspinhoSeco", 0.95], "Arqueiro Nulo": ["ArqueiroEspinhoSeco", 1.25], "Golem do Nada": ["Guardiao", 1.3]
+}
+
+func _apply_campaign_profile() -> void:
+	if not CAMPAIGN_PROFILES.has(campaign_display_name):
+		return
+	var profile: Array = CAMPAIGN_PROFILES[campaign_display_name]
+	enemy_kind = str(profile[0])
+	var scale := float(profile[1])
+	_apply_archetype()
+	max_health = maxi(10, roundi(float(max_health) * scale))
+	contact_damage = maxi(3, roundi(float(contact_damage) * scale))
+	move_speed *= clampf(1.0 + (scale - 1.0) * 0.35, 0.75, 1.12)
+	attack_cooldown_time = maxf(0.7, attack_cooldown_time / clampf(scale, 0.8, 1.2))
+
 
 func _apply_archetype() -> void:
 	uses_projectiles = false
