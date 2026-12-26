@@ -37,14 +37,19 @@ func _build_world() -> void:
 	var background := ColorRect.new()
 	background.color = SKY
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	layer.add_child(background)
+	var background_layer := CanvasLayer.new()
+	background_layer.layer = -1
+	add_child(background_layer)
+	background_layer.add_child(background)
 
 	_add_platform(Vector2(640, 680), Vector2(1280, 80), FLOOR_COLOR)
 	_add_platform(Vector2(410, 520), Vector2(230, 28), Color("#405d7d"))
 	_add_platform(Vector2(790, 405), Vector2(230, 28), Color("#405d7d"))
 	_add_platform(Vector2(1080, 295), Vector2(190, 28), Color("#405d7d"))
+
+	var layer := CanvasLayer.new()
+	layer.layer = 1
+	add_child(layer)
 
 	var title := Label.new()
 	title.text = "MAGO • TESTE DE MOVIMENTO"
@@ -108,6 +113,7 @@ func _build_player() -> void:
 
 func _build_touch_controls() -> void:
 	var layer := CanvasLayer.new()
+	layer.layer = 2
 	add_child(layer)
 	left_button = _make_button(layer, "◀", Vector2(28, -112), Vector2(86, 76), "left")
 	right_button = _make_button(layer, "▶", Vector2(124, -112), Vector2(86, 76), "right")
