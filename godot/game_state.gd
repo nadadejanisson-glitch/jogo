@@ -13,6 +13,7 @@ var hints_enabled: bool = true
 var fullscreen_enabled: bool = true
 
 var current_region_id: int = 1
+var campaign_completed: bool = false
 var completed_regions: Array[int] = []
 var route_history: Array[int] = []
 var chosen_rewards: Dictionary = {}
@@ -70,6 +71,7 @@ func get_class_color() -> Color:
 			return Color("#8c72df")
 
 func start_new_run() -> void:
+	campaign_completed = false
 	current_region_id = 1
 	completed_regions.clear()
 	route_history.clear()
@@ -82,6 +84,8 @@ func get_available_routes() -> Array:
 	return RegionCatalog.get_routes(current_region_id)
 
 func complete_current_region(reward_name: String = "") -> void:
+	if current_region_id == 11:
+		campaign_completed = true
 	if not completed_regions.has(current_region_id):
 		completed_regions.append(current_region_id)
 		memory_fragments += 1
@@ -141,6 +145,7 @@ func save_game() -> bool:
 	var data := {
 		"selected_class": selected_class,
 		"current_region_id": current_region_id,
+		"campaign_completed": campaign_completed,
 		"completed_regions": completed_regions,
 		"route_history": route_history,
 		"chosen_rewards": chosen_rewards,
@@ -170,6 +175,7 @@ func load_game() -> bool:
 	if not selected_class in ["Mago", "Tank", "Equilibrado"]:
 		selected_class = "Mago"
 	current_region_id = clampi(int(parsed.get("current_region_id", 1)), 1, 11)
+	campaign_completed = bool(parsed.get("campaign_completed", false))
 	completed_regions.clear()
 	for value in parsed.get("completed_regions", []):
 		var region_id := int(value)
