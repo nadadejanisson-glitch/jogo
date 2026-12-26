@@ -6,6 +6,7 @@ extends CharacterBody2D
 var max_health: int = 100
 var current_health: int = 100
 var attack_power: int = 20
+var attack_interval: float = 0.55
 var defense: int = 0
 var ability_name: String = ""
 var ability_description: String = ""
@@ -19,6 +20,7 @@ func apply_character_data(data: Resource) -> void:
 	max_health = int(data.get("max_health"))
 	current_health = max_health
 	attack_power = int(data.get("attack_power"))
+	attack_interval = float(data.get("attack_interval"))
 	defense = int(data.get("defense"))
 	ability_name = str(data.get("ability_name"))
 	ability_description = str(data.get("ability_description"))
