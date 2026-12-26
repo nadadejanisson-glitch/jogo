@@ -1,4 +1,5 @@
 extends Node2D
+signal area_event_finished
 
 const PlayerScript = preload("res://player.gd")
 const EnemyScript = preload("res://enemy.gd")
@@ -330,6 +331,51 @@ func show_route_choice() -> void:
 	rest_button.pressed.connect(_buy_rest)
 	content.add_child(rest_button)
 	route_panel.visible = true
+
+func show_area_event(area_number: int) -> void:
+	if not is_instance_valid(route_panel):
+		return
+	if is_instance_valid(player):
+		player.set_physics_process(false)
+	for child in route_panel.get_children():
+		child.queue_free()
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 12)
+	route_panel.add_child(content)
+	var heading := Label.new()
+	heading.text = "SALA DE EVENTO — ÁREA %d" % area_number
+	content.add_child(heading)
+	var description := Label.new()
+	description.text = "Você encontra um abrigo antigo. Escolha como aproveitar a pausa antes da próxima área."
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(description)
+	var rest := Button.new()
+	rest.text = "DESCANSAR — recuperar 25 de vida (12 ouro)"
+	rest.disabled = GameState.run_gold < 12 or player.current_health >= player.max_health
+	rest.pressed.connect(_resolve_area_event.bind("rest"))
+	content.add_child(rest)
+	var search := Button.new()
+	search.text = "PROCURAR SUPRIMENTOS — ganhar 12 ouro"
+	search.pressed.connect(_resolve_area_event.bind("search"))
+	content.add_child(search)
+	var continue_button := Button.new()
+	continue_button.text = "SEGUIR SEM PARAR"
+	continue_button.pressed.connect(_resolve_area_event.bind("continue"))
+	content.add_child(continue_button)
+	route_panel.visible = true
+	await area_event_finished
+	if is_instance_valid(player) and player.current_health > 0:
+		player.set_physics_process(true)
+
+func _resolve_area_event(choice: String) -> void:
+	match choice:
+		"rest":
+			if GameState.spend_run_gold(12) and is_instance_valid(player):
+				player.heal(25)
+		"search":
+			GameState.add_run_gold(12)
+	route_panel.visible = false
+	area_event_finished.emit()
 
 func _buy_rest() -> void:
 	if is_instance_valid(player) and player.current_health < player.max_health and GameState.spend_run_gold(15):
