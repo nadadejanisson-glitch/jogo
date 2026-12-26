@@ -1,6 +1,5 @@
 extends Control
 
-const SAVE_PATH := "user://savegame.json"
 const DARK := Color("#101d36")
 const PANEL := Color("#1b2d4b")
 const BLUE := Color("#5bc0ff")
@@ -137,7 +136,7 @@ func _make_button(caption: String) -> Button:
 	return button
 
 func _refresh_continue_button() -> void:
-	continue_button.visible = FileAccess.file_exists(SAVE_PATH)
+	continue_button.visible = FileAccess.file_exists(GameState.SAVE_PATH)
 
 func _refresh_language() -> void:
 	var english := GameState.language == "en"
@@ -151,24 +150,14 @@ func _refresh_language() -> void:
 
 func _on_start_pressed() -> void:
 	GameState.selected_class = class_select.get_item_text(class_select.selected)
+	GameState.start_new_run()
 	get_tree().change_scene_to_file("res://Main.tscn")
 
 func _on_continue_pressed() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not GameState.load_game():
 		_refresh_continue_button()
 		return
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if file == null:
-		return
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	if parsed is Dictionary:
-		var saved_class: String = str(parsed.get("selected_class", "Mago"))
-		if saved_class in ["Mago", "Tank", "Equilibrado"]:
-			GameState.selected_class = saved_class
-		get_tree().change_scene_to_file("res://Main.tscn")
-	else:
-		_refresh_continue_button()
+	get_tree().change_scene_to_file("res://Main.tscn")
 
 func _on_settings_pressed() -> void:
 	settings_panel.visible = not settings_panel.visible
