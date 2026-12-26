@@ -27,6 +27,12 @@ func _initialize() -> void:
 		var stage: Dictionary = LevelDesign.get_stage(region_id)
 		if stage.get("rooms", []).size() != 3 or stage.get("room_order", []).size() != 3:
 			failures.append("Região %d não possui três salas conectadas." % region_id)
+		for area in range(1, 4):
+			var room: Dictionary = LevelDesign.get_room_definition(region_id, area)
+			if room.get("platforms", []).size() < 3 or room.get("hazard_lanes", []).size() != 2:
+				failures.append("Sala %d da região %d sem geometria ou faixas de perigo." % [area, region_id])
+			if int(room.get("width", 0)) != 1280 or int(room.get("height", 0)) != 720:
+				failures.append("Dimensões inválidas na sala %d da região %d." % [area, region_id])
 		if str(stage.get("stage_id", "")).is_empty() or int(stage.get("region_id", 0)) != region_id:
 			failures.append("Stage inválido na região %d." % region_id)
 		if RegionCatalog.get_reward_options(region_id).size() != 2:
