@@ -4,6 +4,7 @@ signal encounter_changed(title: String)
 const EnemyScript = preload("res://enemy.gd")
 const BossScript = preload("res://campaign_boss.gd")
 const Content = preload("res://campaign_content.gd")
+const TrapScript = preload("res://campaign_trap.gd")
 
 var player: Node2D
 var running := false
@@ -36,6 +37,7 @@ func _run_region() -> void:
 		if enemy_names.is_empty():
 			enemy_names = ["Inimigo da região"]
 		_set_title("%s | ÁREA %d/3 — %s" % [Content.get_act_name(GameState.current_region_id), area_index, str(region.get("name", "Região"))])
+		_spawn_area_traps(area_index)
 		var limits: Vector2i = AREA_COUNTS[area]
 		var region_bonus: int = int((GameState.current_region_id - 1) / 2)
 		var total_count := randi_range(limits.x + region_bonus, limits.y + region_bonus)
@@ -72,6 +74,15 @@ func _run_horde(enemy_names: Array, total_count: int) -> void:
 			return
 		if spawned < total_count:
 			await get_tree().create_timer(0.8).timeout
+
+func _spawn_area_traps(area_number: int) -> void:
+	# Dois perigos por área, em pontos diferentes da arena.
+	for i in range(2):
+		var trap := TrapScript.new()
+		trap.trap_kind = "Vapor" if randf() < 0.35 else "Espinhos"
+		trap.damage = 12 + GameState.current_region_id
+		trap.position = Vector2(randf_range(340.0, 1120.0), 624.0)
+		get_parent().add_child(trap)
 
 func _spawn_common(enemy_name: String, index: int) -> void:
 	var enemy := EnemyScript.new()
