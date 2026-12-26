@@ -1,3 +1,3 @@
-Protótipo: Montanha
-Execução: 8
+Protótipo: Vale Verde
+Execução: 9
 Método: gerador automático baseado em modelos; não é IA generativa.
