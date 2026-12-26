@@ -288,7 +288,7 @@ func _make_button(layer: CanvasLayer, caption: String, offset: Vector2, size: Ve
 	var button := Button.new()
 	button.text = caption
 	button.custom_minimum_size = size
-	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_font_size_override("font_size", 15 if action == "skill" else 22)
 	button.anchor_left = 0.0 if action != "jump" and action != "attack" and action != "skill" else 1.0
 	button.anchor_right = button.anchor_left
 	button.anchor_top = 1.0
