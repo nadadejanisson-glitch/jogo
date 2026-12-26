@@ -37,9 +37,12 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	if is_instance_valid(target):
-		var dx := target.global_position.x - global_position.x
-		visual.scale.x = signf(dx) if dx != 0.0 else visual.scale.x
-		velocity.x = clampf(dx, -1.0, 1.0) * (42.0 if is_miniboss else 28.0)
+		if attack_in_progress:
+			velocity.x = 0.0
+		else:
+			var dx := target.global_position.x - global_position.x
+			visual.scale.x = signf(dx) if dx != 0.0 else visual.scale.x
+			velocity.x = clampf(dx, -1.0, 1.0) * (42.0 if is_miniboss else 28.0)
 	attack_timer -= delta
 	if attack_timer <= 0.0 and is_instance_valid(target) and not attack_in_progress:
 		_do_attack()
