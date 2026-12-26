@@ -7,6 +7,7 @@ const ProjectileScript = preload("res://projectile.gd")
 @export var is_miniboss: bool = false
 @export var max_health: int = 900
 @export var contact_damage: int = 24
+@export_range(1, 11) var region_id: int = 1
 
 var current_health: int
 var target: Node2D
@@ -53,6 +54,65 @@ func _do_attack() -> void:
 		else:
 			_fire(Vector2(signf(aim.x), -0.12), 360.0, contact_damage)
 		return
+	_do_regional_boss_pattern(aim)
+
+func _do_regional_boss_pattern(aim: Vector2) -> void:
+	match region_id:
+		1:
+			# Ondas rasteiras alternadas.
+			_fire(Vector2.LEFT, 340.0, contact_damage)
+			_fire(Vector2.RIGHT, 340.0, contact_damage)
+		2:
+			# Nuvem de esporos com orbes de perseguição suave.
+			for angle in [-0.55, -0.25, 0.0, 0.25, 0.55]:
+				_fire(aim.rotated(angle), 175.0, contact_damage)
+		3:
+			# Disparo em cruz.
+			for direction in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+				_fire(direction, 285.0, contact_damage)
+		4:
+			# Rajada diagonal em leque.
+			for angle in [-0.75, -0.4, 0.0, 0.4, 0.75]:
+				_fire(aim.rotated(angle), 300.0, contact_damage)
+		5:
+			# Duas linhas horizontais e uma central.
+			_fire(Vector2(-1, -0.18), 270.0, contact_damage)
+			_fire(Vector2(-1, 0.18), 270.0, contact_damage)
+			_fire(Vector2(1, 0), 270.0, contact_damage)
+		6:
+			# Rajada vertical que força reposicionamento.
+			for angle in [-0.3, 0.0, 0.3]:
+				_fire(Vector2.DOWN.rotated(angle), 315.0, contact_damage)
+		7:
+			# Leque amplo e lento.
+			for angle in [-0.9, -0.6, -0.3, 0.0, 0.3, 0.6, 0.9]:
+				_fire(aim.rotated(angle), 190.0, contact_damage)
+		8:
+			# Disparos em pares alternados.
+			_fire(aim.rotated(-0.35), 320.0, contact_damage)
+			_fire(aim.rotated(0.35), 320.0, contact_damage)
+		9:
+			# Cruz prismática rápida.
+			for angle in [0.0, PI / 2.0, PI, PI * 1.5]:
+				_fire(Vector2.RIGHT.rotated(angle), 380.0, contact_damage)
+		10:
+			# Leque de sombra com trajetórias convergentes.
+			for angle in [-0.65, -0.3, 0.0, 0.3, 0.65]:
+				_fire(aim.rotated(angle), 340.0, contact_damage)
+		11:
+			# Rajada final em oito direções.
+			for i in range(8):
+				var angle := TAU * float(i) / 8.0 + float(pattern_index % 2) * 0.2
+				_fire(Vector2.RIGHT.rotated(angle), 310.0, contact_damage)
+
+func abort_encounter() -> void:
+	if defeated_once:
+		return
+	defeated_once = true
+	defeated.emit()
+	queue_free()
+
+func _unused_legacy_attack_pattern(aim: Vector2) -> void:
 	match pattern_index % 3:
 		0:
 			# Investida telegrafada: deslocamento rápido em direção ao jogador.
