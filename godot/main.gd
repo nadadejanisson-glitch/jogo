@@ -262,6 +262,7 @@ func _build_player() -> void:
 	add_child(player)
 	player.apply_character_data(data)
 	player.apply_weapon(GameState.current_weapon_name)
+	_update_weapon_hud()
 	player.health_changed.connect(_on_player_health_changed)
 	player.died.connect(_on_player_died)
 	_on_player_health_changed(player.current_health, player.max_health)
