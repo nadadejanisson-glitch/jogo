@@ -44,7 +44,7 @@ Atualizado em 25/12/2026.
 1. Importar os cenários, sprites, animações, efeitos e sons criados pelo usuário.
 2. Trocar os polígonos temporários por cenas e animações finais.
 3. Ajustar colisões e posições de plataformas depois de importar cada cenário.
-4. Abrir o projeto no Godot 4.8.0 e corrigir qualquer erro que só apareça no runtime. A validação automática headless de importação/parser, o teste dos dados de 11 regiões/rotas/recompensas/armas/relíquias e a inicialização da cena principal já passaram no GitHub Actions. Isso ainda não substitui testes jogáveis prolongados e teste em aparelho.
+4. Abrir o projeto no Godot 4.8.0 e corrigir qualquer erro que só apareça no runtime. A validação automática headless passou no GitHub Actions. O teste verifica as 11 regiões, rotas, chefes, minibosses, 33 grupos de inimigos, histórias das três classes, atributos-base, 12 armas, 22 relíquias e inicialização da cena principal. Isso ainda não substitui testes jogáveis prolongados e teste em aparelho.
 5. Executar as 11 regiões do início ao fim, testando controles, colisões, drops, loja, eventos, salvamento, derrota e finais.
 6. Exportar o APK Android e instalar em aparelho com Android 11 ou superior para validar desempenho, orientação, tela cheia e controles de toque.
 
