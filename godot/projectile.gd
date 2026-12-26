@@ -5,6 +5,8 @@ extends Area2D
 @export var lifetime: float = 3.0
 
 var direction: Vector2 = Vector2.LEFT
+var homing_target: Node2D
+var homing_strength: float = 0.0
 
 func _ready() -> void:
 	collision_layer = 0
@@ -27,6 +29,9 @@ func _ready() -> void:
 	add_child(visual)
 
 func _physics_process(delta: float) -> void:
+	if homing_strength > 0.0 and is_instance_valid(homing_target):
+		var desired := (homing_target.global_position - global_position).normalized()
+		direction = direction.normalized().lerp(desired, clampf(homing_strength * delta, 0.0, 1.0)).normalized()
 	global_position += direction.normalized() * speed * delta
 	lifetime -= delta
 	if lifetime <= 0.0:
