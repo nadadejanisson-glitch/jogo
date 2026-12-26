@@ -1,5 +1,4 @@
 extends RefCounted
-class_name WeaponSystem
 
 # Armas originais. Cada uma altera alcance, ritmo, dano e estilo do ataque.
 const DATA := {
