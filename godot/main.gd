@@ -4,6 +4,7 @@ const PlayerScript = preload("res://player.gd")
 const EnemyScript = preload("res://enemy.gd")
 const CampaignDirectorScript = preload("res://campaign_director.gd")
 const RegionCatalog = preload("res://region_data.gd")
+const CampaignContent = preload("res://campaign_content.gd")
 const MAGE_DATA = preload("res://data/classes/mago.tres")
 const TANK_DATA = preload("res://data/classes/tank.tres")
 const BALANCED_DATA = preload("res://data/classes/equilibrado.tres")
@@ -16,6 +17,7 @@ var right_button: Button
 var jump_button: Button
 var attack_button: Button
 var region_label: Label
+var story_label: Label
 var route_panel: PanelContainer
 var ui_layer: CanvasLayer
 
@@ -89,6 +91,15 @@ func _build_world() -> void:
 	region_label.add_theme_font_size_override("font_size", 21)
 	region_label.add_theme_color_override("font_color", Color("#8ee3b2"))
 	ui_layer.add_child(region_label)
+
+	story_label = Label.new()
+	story_label.text = CampaignContent.get_character_story(GameState.selected_class, GameState.current_region_id)
+	story_label.position = Vector2(32, 218)
+	story_label.size = Vector2(1080, 48)
+	story_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	story_label.add_theme_font_size_override("font_size", 14)
+	story_label.add_theme_color_override("font_color", Color("#d7c7a8"))
+	ui_layer.add_child(story_label)
 
 	var stats := Label.new()
 	stats.text = "Vida: %d   Dano: %d   Defesa: %d   Velocidade: %s   Ritmo de ataque: %s" % [
