@@ -42,6 +42,8 @@ func _process(delta: float) -> void:
 		visual.modulate.a = 0.45 + 0.35 * absf(sin(cycle_time * 5.0))
 	elif is_active:
 		visual.modulate.a = 1.0
+		for body in get_overlapping_bodies():
+			_damage_player(body)
 	else:
 		visual.modulate.a = 0.28
 
@@ -54,11 +56,14 @@ func _update_state() -> void:
 		visual.color = Color("#ff665c") if is_active else Color("#777f8b")
 
 func _on_body_entered(body: Node2D) -> void:
+	_damage_player(body)
+
+func _damage_player(body: Node2D) -> void:
 	if not is_active or not body.is_in_group("player") or not body.has_method("receive_damage"):
 		return
 	var id := body.get_instance_id()
-	if float(hit_cooldown.get(id, 0.0)) > 0.0:
+	if hit_cooldown.has(id):
 		return
-	hit_cooldown[id] = 1.0
+	hit_cooldown[id] = true
 	body.receive_damage(damage)
 	get_tree().create_timer(1.0).timeout.connect(func(): hit_cooldown.erase(id))
