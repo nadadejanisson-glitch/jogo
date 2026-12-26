@@ -39,8 +39,8 @@ const CHARACTER_STORIES := {
 static func get_region(region_id: int) -> Dictionary:
 	return REGIONS.get(region_id, REGIONS[1]).duplicate(true)
 
-static func get_character_story(class_name: String, region_id: int) -> String:
-	var story: Dictionary = CHARACTER_STORIES.get(class_name, CHARACTER_STORIES["Mago"])
+static func get_character_story(hero_class: String, region_id: int) -> String:
+	var story: Dictionary = CHARACTER_STORIES.get(hero_class, CHARACTER_STORIES["Mago"])
 	var chapters: Array = story.get("chapters", [])
 	var index := clampi(region_id - 1, 0, chapters.size() - 1)
 	return str(chapters[index])
