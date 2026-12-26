@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 const ProjectileScript = preload("res://projectile.gd")
+const HealthPickupScript = preload("res://health_pickup.gd")
 
 @export_enum("Normal", "Rapido", "Brutamontes", "Voador", "Saltador", "Guardiao", "SlimeMusgoso", "GoblinBatedor", "LoboCinzento", "CogumeloEsporifero", "RastejanteMusgo", "ArqueiroEspinhoSeco", "VespaZumbidora", "FlorCarnivora", "GuardiaoTronco") var enemy_kind: String = "Normal"
 @export var max_health: int = 180
@@ -92,10 +93,21 @@ func _fire_projectile() -> void:
 	get_tree().current_scene.add_child(projectile)
 
 func take_damage(amount: int) -> void:
+	if current_health <= 0:
+		return
 	current_health = maxi(0, current_health - maxi(0, amount))
 	_update_health_bar()
 	if current_health <= 0:
+		_drop_health_pickup()
 		queue_free()
+
+func _drop_health_pickup() -> void:
+	# Nem todo inimigo deixa cura: chance pequena para manter o recurso valioso.
+	if randf() > 0.18:
+		return
+	var pickup := HealthPickupScript.new()
+	pickup.global_position = global_position + Vector2(0, -12)
+	get_tree().current_scene.add_child(pickup)
 
 # Perfis dos novos inimigos: derivados dos nove modelos-base da Floresta.
 # Cada nome recebe papel, escala de atributos e, quando indicado, projétil básico.
