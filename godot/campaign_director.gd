@@ -89,19 +89,19 @@ func _spawn_common(enemy_name: String, index: int) -> void:
 
 func _kind_for_enemy_name(enemy_name: String) -> String:
 	var normalized := enemy_name.to_lower().replace("á", "a").replace("ã", "a").replace("â", "a").replace("é", "e").replace("ê", "e").replace("í", "i").replace("ó", "o").replace("ô", "o").replace("õ", "o").replace("ú", "u").replace("ç", "c")
-	if normalized.contains("arqueiro"):
+	if normalized.contains("arqueiro") or normalized.contains("atirador") or normalized.contains("olho errante") or normalized.contains("fragmento flutuante"):
 		return "ArqueiroEspinhoSeco"
-	if normalized.contains("cogumelo"):
+	if normalized.contains("cogumelo") or normalized.contains("fungo"):
 		return "CogumeloEsporifero"
-	if normalized.contains("flor"):
+	if normalized.contains("flor") or normalized.contains("semente") or normalized.contains("fada crepuscular"):
 		return "FlorCarnivora"
-	if normalized.contains("vespa") or normalized.contains("mosquito") or normalized.contains("mariposa") or normalized.contains("corvo") or normalized.contains("morcego") or normalized.contains("medusa") or normalized.contains("planador") or normalized.contains("gargula"):
+	if normalized.contains("vespa") or normalized.contains("mosquito") or normalized.contains("mariposa") or normalized.contains("corvo") or normalized.contains("morcego") or normalized.contains("medusa") or normalized.contains("planador") or normalized.contains("gargula") or normalized.contains("harpia") or normalized.contains("agua-viva") or normalized.contains("espirito") or normalized.contains("espectro") or normalized.contains("fragmento flutuante"):
 		return "Voador"
-	if normalized.contains("saltador") or normalized.contains("lebre") or normalized.contains("lobo") or normalized.contains("cabra") or normalized.contains("enguia") or normalized.contains("sapo"):
+	if normalized.contains("saltador") or normalized.contains("lebre") or normalized.contains("lobo") or normalized.contains("cabra") or normalized.contains("enguia") or normalized.contains("sapo") or normalized.contains("rato") or normalized.contains("peixe-lamina") or normalized.contains("lagarto") or normalized.contains("assassino") or normalized.contains("inseto dimensional"):
 		return "Rapido"
 	if normalized.contains("guardiao de tronco"):
 		return "GuardiaoTronco"
-	if normalized.contains("golem") or normalized.contains("guardiao") or normalized.contains("sentinela") or normalized.contains("colosso") or normalized.contains("cavaleiro") or normalized.contains("construto") or normalized.contains("escaravelho de ferro") or normalized.contains("caranguejo") or normalized.contains("bisao") or normalized.contains("tita"):
+	if normalized.contains("golem") or normalized.contains("guardiao") or normalized.contains("sentinela") or normalized.contains("colosso") or normalized.contains("cavaleiro") or normalized.contains("construto") or normalized.contains("escaravelho") or normalized.contains("caranguejo") or normalized.contains("bisao") or normalized.contains("tita") or normalized.contains("urso") or normalized.contains("troll") or normalized.contains("concha") or normalized.contains("broca") or normalized.contains("perfurador") or normalized.contains("autômato") or normalized.contains("automato") or normalized.contains("soldado") or normalized.contains("guerreiro") or normalized.contains("guardiao coralino") or normalized.contains("trepadeira colossal"):
 		return "Brutamontes"
 	return "Normal"
 
