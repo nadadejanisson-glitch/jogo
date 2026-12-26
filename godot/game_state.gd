@@ -3,6 +3,8 @@ extends Node
 const SETTINGS_PATH := "user://settings.cfg"
 const SAVE_PATH := "user://savegame.json"
 const RegionCatalog = preload("res://region_data.gd")
+const RelicSystem = preload("res://run_relics.gd")
+signal run_gold_changed(value: int)
 
 var selected_class: String = "Mago"
 var sound_enabled: bool = true
@@ -96,9 +98,10 @@ func add_run_relic(relic_name: String) -> void:
 
 func add_run_gold(amount: int) -> void:
 	run_gold += maxi(0, amount)
+	run_gold_changed.emit(run_gold)
 
 func get_run_relic_bonus() -> Dictionary:
-	return RunRelics.get_bonus(run_relics)
+	return RelicSystem.get_bonus(run_relics)
 
 func save_game() -> bool:
 	var data := {
