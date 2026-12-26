@@ -30,6 +30,20 @@ func start(player_node: Node2D, ui_layer: CanvasLayer) -> void:
 		running = true
 		_run_region()
 
+func stop() -> void:
+	running = false
+	for node in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(node):
+			continue
+		if node.has_method("abort_encounter"):
+			node.abort_encounter()
+		else:
+			node.queue_free()
+	for trap in active_traps:
+		if is_instance_valid(trap):
+			trap.queue_free()
+	active_traps.clear()
+
 func _run_region() -> void:
 	var region: Dictionary = Content.get_region(GameState.current_region_id)
 	for area in range(3):
@@ -144,6 +158,7 @@ func _spawn_boss(boss_name: String, mini: bool) -> void:
 	var boss := BossScript.new()
 	boss.boss_name = boss_name
 	boss.is_miniboss = mini
+	boss.region_id = GameState.current_region_id
 	boss.max_health = (520 + GameState.current_region_id * 35) if mini else (1150 + GameState.current_region_id * 120)
 	boss.contact_damage = 14 + GameState.current_region_id * 2 if mini else 24 + GameState.current_region_id * 3
 	boss.position = Vector2(920, 570)
