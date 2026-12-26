@@ -165,7 +165,7 @@ func _make_button(caption: String) -> Button:
 	return button
 
 func _refresh_continue_button() -> void:
-	continue_button.visible = FileAccess.file_exists(GameState.SAVE_PATH)
+	continue_button.visible = FileAccess.file_exists(GameState.SAVE_PATH) and not GameState.campaign_completed
 
 func _refresh_language() -> void:
 	var english := GameState.language == "en"
