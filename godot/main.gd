@@ -18,6 +18,7 @@ var jump_button: Button
 var attack_button: Button
 var region_label: Label
 var story_label: Label
+var health_label: Label
 var route_panel: PanelContainer
 var ui_layer: CanvasLayer
 
@@ -114,6 +115,12 @@ func _build_world() -> void:
 	stats.add_theme_color_override("font_color", Color("#b5c9e3"))
 	ui_layer.add_child(stats)
 
+	health_label = Label.new()
+	health_label.position = Vector2(34, 126)
+	health_label.add_theme_font_size_override("font_size", 18)
+	health_label.add_theme_color_override("font_color", Color("#8ee3b2"))
+	ui_layer.add_child(health_label)
+
 	var ability := Label.new()
 	ability.text = "Habilidade: %s — %s" % [str(data.get("ability_name")), str(data.get("ability_description"))]
 	ability.position = Vector2(34, 98)
@@ -130,6 +137,10 @@ func _build_world() -> void:
 		hint.add_theme_font_size_override("font_size", 15)
 		hint.add_theme_color_override("font_color", Color("#b5c9e3"))
 		ui_layer.add_child(hint)
+
+func _on_player_health_changed(current: int, maximum: int) -> void:
+	if is_instance_valid(health_label):
+		health_label.text = "VIDA: %d / %d" % [current, maximum]
 
 func _speed_label(value: float) -> String:
 	if value <= 200.0:
@@ -194,6 +205,8 @@ func _build_player() -> void:
 	player.add_child(hood)
 	add_child(player)
 	player.apply_character_data(data)
+	player.health_changed.connect(_on_player_health_changed)
+	_on_player_health_changed(player.current_health, player.max_health)
 
 func _build_enemy(kind: String, spawn_position: Vector2) -> void:
 	var enemy := CharacterBody2D.new()
