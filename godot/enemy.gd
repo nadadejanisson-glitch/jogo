@@ -99,6 +99,8 @@ func take_damage(amount: int) -> void:
 	_update_health_bar()
 	if current_health <= 0:
 		_drop_health_pickup()
+		if randf() < 0.35:
+			GameState.add_run_gold(randi_range(2, 5))
 		queue_free()
 
 func _drop_health_pickup() -> void:
