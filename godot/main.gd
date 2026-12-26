@@ -300,10 +300,7 @@ func show_route_choice() -> void:
 	var routes: Array = GameState.get_available_routes()
 	var rewards: Array = RegionCatalog.get_reward_options(GameState.current_region_id)
 	if routes.is_empty():
-		var final_rewards: Array = RegionCatalog.get_reward_options(GameState.current_region_id)
-		var final_reward := str(final_rewards[0]) if not final_rewards.is_empty() else ""
-		GameState.complete_current_region(final_reward)
-		_show_campaign_complete(final_reward)
+		_show_final_reward_choice()
 		return
 	for child in route_panel.get_children():
 		child.queue_free()
@@ -450,6 +447,28 @@ func _on_reward_route_selected(reward_name: String, region_id: int) -> void:
 	if GameState.choose_next_region(region_id):
 		get_tree().reload_current_scene()
 
+func _show_final_reward_choice() -> void:
+	for child in route_panel.get_children():
+		child.queue_free()
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 14)
+	route_panel.add_child(content)
+	var heading := Label.new()
+	heading.text = "SOBERANO DO VAZIO DERROTADO — ESCOLHA A RELÍQUIA FINAL"
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(heading)
+	for reward in RegionCatalog.get_reward_options(GameState.current_region_id):
+		var reward_name := str(reward)
+		var button := Button.new()
+		button.text = reward_name
+		button.custom_minimum_size = Vector2(420, 54)
+		button.pressed.connect(_complete_campaign.bind(reward_name))
+		content.add_child(button)
+	route_panel.visible = true
+
+func _complete_campaign(final_reward: String) -> void:
+	GameState.complete_current_region(final_reward)
+	_show_campaign_complete(final_reward)
 func _show_campaign_complete(final_reward: String = "") -> void:
 	for child in route_panel.get_children():
 		child.queue_free()
