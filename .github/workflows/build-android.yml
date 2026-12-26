@@ -24,14 +24,13 @@ jobs:
 
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Instalar componentes Android
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.1.0"
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls -la "$ANDROID_HOME/build-tools"
-          ls -la "$ANDROID_HOME/platforms"
+        with:
+          cmdline-tools-version: 12266719
+          accept-android-sdk-licenses: true
+          packages: |
+            platform-tools
+            platforms;android-36
+            build-tools;36.1.0
 
       - name: Instalar Godot 4.8.0 e templates Android correspondentes
         run: |
@@ -59,6 +58,7 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           export/android/android_sdk_path = "$ANDROID_HOME"
           EOF
+          sed -i "s|/github/home|$HOME|g" godot/export_presets.cfg
 
       - name: Validar projeto Godot
         run: godot --headless --path godot --editor --quit
