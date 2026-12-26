@@ -29,9 +29,10 @@ func apply_character_data(data: Resource) -> void:
 	attack_interval = float(data.get("attack_interval"))
 	defense = int(data.get("defense"))
 	var relic_bonus: Dictionary = GameState.get_run_relic_bonus()
-	max_health += int(relic_bonus.get("hp", 0))
-	defense += int(relic_bonus.get("defense", 0))
-	speed *= 1.0 + float(relic_bonus.get("speed", 0.0))
+	var permanent_bonus: Dictionary = GameState.get_permanent_bonus()
+	max_health += int(relic_bonus.get("hp", 0)) + int(permanent_bonus.get("hp", 0))
+	defense += int(relic_bonus.get("defense", 0)) + int(permanent_bonus.get("defense", 0))
+	speed *= 1.0 + float(relic_bonus.get("speed", 0.0)) + float(permanent_bonus.get("speed", 0.0))
 	current_health = max_health
 	ability_name = str(data.get("ability_name"))
 	ability_description = str(data.get("ability_description"))
