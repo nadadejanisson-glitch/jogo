@@ -19,6 +19,7 @@ var chosen_rewards: Dictionary = {}
 var run_relics: Array[String] = []
 var run_gold: int = 0
 var memory_fragments: int = 0
+var permanent_upgrades: Dictionary = {"vitalidade":0,"defesa":0,"mobilidade":0}
 
 func _ready() -> void:
 	load_settings()
@@ -103,6 +104,24 @@ func add_run_gold(amount: int) -> void:
 func get_run_relic_bonus() -> Dictionary:
 	return RelicSystem.get_bonus(run_relics)
 
+func get_permanent_bonus() -> Dictionary:
+	return {"hp":int(permanent_upgrades.get("vitalidade",0)) * 10,"defense":int(permanent_upgrades.get("defesa",0)),"speed":float(permanent_upgrades.get("mobilidade",0)) * 0.02}
+
+func purchase_permanent_upgrade(upgrade_id: String) -> bool:
+	if not permanent_upgrades.has(upgrade_id) or int(permanent_upgrades[upgrade_id]) >= 5 or memory_fragments < 2:
+		return false
+	memory_fragments -= 2
+	permanent_upgrades[upgrade_id] = int(permanent_upgrades[upgrade_id]) + 1
+	save_game()
+	return true
+
+func spend_run_gold(amount: int) -> bool:
+	if amount <= 0 or run_gold < amount:
+		return false
+	run_gold -= amount
+	run_gold_changed.emit(run_gold)
+	return true
+
 func save_game() -> bool:
 	var data := {
 		"selected_class": selected_class,
@@ -112,7 +131,8 @@ func save_game() -> bool:
 		"chosen_rewards": chosen_rewards,
 		"run_relics": run_relics,
 		"run_gold": run_gold,
-		"memory_fragments": memory_fragments
+		"memory_fragments": memory_fragments,
+		"permanent_upgrades": permanent_upgrades
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
@@ -152,4 +172,8 @@ func load_game() -> bool:
 		run_relics.append(str(relic))
 	run_gold = maxi(0, int(parsed.get("run_gold", 0)))
 	memory_fragments = maxi(0, int(parsed.get("memory_fragments", 0)))
+	var saved_upgrades: Variant = parsed.get("permanent_upgrades", {})
+	if saved_upgrades is Dictionary:
+		for upgrade_id in ["vitalidade","defesa","mobilidade"]:
+			permanent_upgrades[upgrade_id] = clampi(int(saved_upgrades.get(upgrade_id, 0)), 0, 5)
 	return true
