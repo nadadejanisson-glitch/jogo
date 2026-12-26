@@ -92,8 +92,18 @@ func _hit_nearby_enemies() -> void:
 	attack_area.queue_free()
 
 func receive_damage(incoming_damage: int) -> void:
+	if current_health <= 0:
+		return
 	var final_damage := maxi(1, incoming_damage - defense)
 	current_health = maxi(0, current_health - final_damage)
 	health_changed.emit(current_health, max_health)
 	if current_health == 0:
 		set_physics_process(false)
+
+func heal(amount: int) -> void:
+	if current_health <= 0 or amount <= 0:
+		return
+	var previous_health := current_health
+	current_health = mini(max_health, current_health + amount)
+	if current_health != previous_health:
+		health_changed.emit(current_health, max_health)
