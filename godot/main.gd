@@ -23,6 +23,8 @@ var relic_label: Label
 var gold_label: Label
 var route_panel: PanelContainer
 var ui_layer: CanvasLayer
+var campaign_director: Node
+var game_over_shown: bool = false
 
 func _ready() -> void:
 	GameState.run_gold_changed.connect(_on_run_gold_changed)
@@ -31,9 +33,9 @@ func _ready() -> void:
 	_build_player()
 	_build_touch_controls()
 	_build_route_panel()
-	var director := CampaignDirectorScript.new()
-	add_child(director)
-	director.start(player, ui_layer)
+	campaign_director = CampaignDirectorScript.new()
+	add_child(campaign_director)
+	campaign_director.start(player, ui_layer)
 
 func _setup_input() -> void:
 	for action in ["move_left", "move_right", "jump", "attack"]:
@@ -236,6 +238,7 @@ func _build_player() -> void:
 	add_child(player)
 	player.apply_character_data(data)
 	player.health_changed.connect(_on_player_health_changed)
+	player.died.connect(_on_player_died)
 	_on_player_health_changed(player.current_health, player.max_health)
 
 func _build_enemy(kind: String, spawn_position: Vector2) -> void:
@@ -316,6 +319,11 @@ func show_route_choice() -> void:
 		button.custom_minimum_size = Vector2(420, 62)
 		button.pressed.connect(_on_reward_route_selected.bind(reward_name, route_id))
 		content.add_child(button)
+	var shop_button := Button.new()
+	shop_button.text = "ABRIR LOJA — relíquias por 30 ouro"
+	shop_button.custom_minimum_size = Vector2(420, 48)
+	shop_button.pressed.connect(_open_shop)
+	content.add_child(shop_button)
 	var rest_button := Button.new()
 	rest_button.text = "DESCANSAR — recuperar 40 de vida (15 ouro)"
 	rest_button.custom_minimum_size = Vector2(420, 48)
@@ -324,8 +332,69 @@ func show_route_choice() -> void:
 	route_panel.visible = true
 
 func _buy_rest() -> void:
-	if GameState.spend_run_gold(15) and is_instance_valid(player):
+	if is_instance_valid(player) and player.current_health < player.max_health and GameState.spend_run_gold(15):
 		player.heal(40)
+
+func _open_shop() -> void:
+	for child in route_panel.get_children():
+		child.queue_free()
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 10)
+	route_panel.add_child(content)
+	var heading := Label.new()
+	heading.text = "LOJA DE RELÍQUIAS — 30 OURO CADA"
+	content.add_child(heading)
+	var options: Array = RegionCatalog.get_reward_options(GameState.current_region_id)
+	for item in options:
+		var item_name := str(item)
+		var buy_button := Button.new()
+		buy_button.text = "%s — 30 ouro" % item_name
+		buy_button.custom_minimum_size = Vector2(420, 48)
+		buy_button.disabled = GameState.run_relics.has(item_name) or GameState.run_gold < 30
+		buy_button.pressed.connect(_buy_shop_relic.bind(item_name))
+		content.add_child(buy_button)
+	var back_button := Button.new()
+	back_button.text = "VOLTAR À ESCOLHA"
+	back_button.pressed.connect(show_route_choice)
+	content.add_child(back_button)
+
+func _buy_shop_relic(item_name: String) -> void:
+	if GameState.run_relics.has(item_name) or GameState.run_gold < 30:
+		return
+	if GameState.spend_run_gold(30):
+		GameState.add_run_relic(item_name)
+		_update_relic_hud()
+		_open_shop()
+
+func _on_player_died() -> void:
+	if game_over_shown:
+		return
+	game_over_shown = true
+	if is_instance_valid(campaign_director):
+		campaign_director.stop()
+	for child in route_panel.get_children():
+		child.queue_free()
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 14)
+	route_panel.add_child(content)
+	var title := Label.new()
+	title.text = "FIM DE JOGO — SUA JORNADA FOI INTERROMPIDA"
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(title)
+	var retry := Button.new()
+	retry.text = "COMEÇAR NOVA TENTATIVA"
+	retry.custom_minimum_size = Vector2(420, 52)
+	retry.pressed.connect(func():
+		GameState.start_new_run()
+		get_tree().reload_current_scene()
+	)
+	content.add_child(retry)
+	var menu := Button.new()
+	menu.text = "VOLTAR AO MENU"
+	menu.custom_minimum_size = Vector2(420, 48)
+	menu.pressed.connect(func(): get_tree().change_scene_to_file("res://Menu.tscn"))
+	content.add_child(menu)
+	route_panel.visible = true
 
 func _on_reward_route_selected(reward_name: String, region_id: int) -> void:
 	GameState.complete_current_region(reward_name)
