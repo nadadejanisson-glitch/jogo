@@ -3,6 +3,16 @@ extends SceneTree
 const RegionCatalog = preload("res://region_data.gd")
 const WeaponSystem = preload("res://weapon_system.gd")
 const RelicSystem = preload("res://run_relics.gd")
+const CLASS_RESOURCES := {
+	"Mago": "res://data/classes/mago.tres",
+	"Tank": "res://data/classes/tank.tres",
+	"Equilibrado": "res://data/classes/equilibrado.tres"
+}
+const EXPECTED_STATS := {
+	"Mago": [135, 260.0, 65, 0.55, 15],
+	"Tank": [270, 190.0, 105, 0.95, 50],
+	"Equilibrado": [155, 320.0, 83, 0.28, 25]
+}
 
 func _initialize() -> void:
 	var failures: Array[String] = []
@@ -19,6 +29,11 @@ func _initialize() -> void:
 				failures.append("Rota inválida saindo da região %d." % region_id)
 
 	for class_id in ["Mago", "Tank", "Equilibrado"]:
+		var class_data: Resource = load(CLASS_RESOURCES[class_id])
+		var expected: Array = EXPECTED_STATS[class_id]
+		var actual := [int(class_data.get("max_health")), float(class_data.get("move_speed")), int(class_data.get("attack_power")), float(class_data.get("attack_interval")), int(class_data.get("defense"))]
+		if actual[0] != expected[0] or not is_equal_approx(actual[1], expected[1]) or actual[2] != expected[2] or not is_equal_approx(actual[3], expected[3]) or actual[4] != expected[4]:
+			failures.append("Atributos-base da classe %s foram alterados." % class_id)
 		var weapons: Array = WeaponSystem.get_class_weapons(class_id)
 		if weapons.size() != 4:
 			failures.append("Classe %s deveria ter quatro armas." % class_id)
@@ -29,11 +44,13 @@ func _initialize() -> void:
 		if rarities.size() != 4:
 			failures.append("Classe %s não cobre as quatro raridades." % class_id)
 
+	if RelicSystem.DATA.size() != 22:
+		failures.append("O catálogo deveria conter 22 relíquias.")
 	if RelicSystem.get_bonus([]).get("hp", -1) != 0:
 		failures.append("Bônus de relíquias vazio deveria ser zero.")
 
 	if failures.is_empty():
-		print("SMOKE TEST OK: 11 regiões, rotas, recompensas, 12 armas e relíquias.")
+		print("SMOKE TEST OK: 11 regiões, rotas, recompensas, atributos das classes, 12 armas e 22 relíquias.")
 		quit(0)
 	else:
 		for failure in failures:
