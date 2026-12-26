@@ -4,8 +4,10 @@ extends Area2D
 @export var lifetime: float = 12.0
 
 var bob_time: float = 0.0
+var base_y: float = 0.0
 
 func _ready() -> void:
+	base_y = position.y
 	collision_layer = 0
 	collision_mask = 1
 	body_entered.connect(_on_body_entered)
@@ -29,7 +31,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	bob_time += delta
-	position.y += sin(bob_time * 3.0) * 0.18
+	position.y = base_y + sin(bob_time * 3.0) * 6.0
 	lifetime -= delta
 	if lifetime <= 0.0:
 		queue_free()
