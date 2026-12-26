@@ -1,6 +1,8 @@
 extends RefCounted
 class_name LevelDesign
 
+const RegionCatalog = preload("res://region_data.gd")
+
 # Cada região é um Stage com três Rooms conectadas em sequência.
 # Os encontros reais continuam sendo controlados pelo CampaignDirector.
 const ROOM_TYPES := ["entrada", "travessia", "arena_final"]
