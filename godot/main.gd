@@ -46,6 +46,11 @@ func _ready() -> void:
 	add_child(campaign_director)
 	campaign_director.start(player, ui_layer)
 
+func _activate_game_camera(camera: Camera2D) -> void:
+	if is_instance_valid(camera):
+		camera.make_current()
+		camera.reset_smoothing()
+
 func _setup_input() -> void:
 	for action in ["move_left", "move_right", "jump", "attack", "skill"]:
 		if not InputMap.has_action(action):
@@ -86,15 +91,21 @@ func _build_world() -> void:
 	])
 	background.color = SKY
 	background.z_index = -100
+	background.z_as_relative = false
 	add_child(background)
 
 	var stage: Dictionary = LevelDesign.get_stage(GameState.current_region_id)
 	parallax_backdrop = ParallaxBackdropScript.new()
-	parallax_backdrop.z_index = -20
+	parallax_backdrop.name = "ParallaxBackdrop"
+	parallax_backdrop.z_index = -30
+	parallax_backdrop.z_as_relative = false
 	add_child(parallax_backdrop)
+
+	# Cenário provisório acima do fundo sólido e abaixo da geometria jogável.
 	var pre_scenario := PreScenarioScript.new()
 	pre_scenario.name = "PreScenario"
 	pre_scenario.z_index = -10
+	pre_scenario.z_as_relative = false
 	add_child(pre_scenario)
 
 	# Centraliza a câmera no mundo 1280x720. Sem Camera2D, a origem do mundo
@@ -103,8 +114,10 @@ func _build_world() -> void:
 	game_camera.name = "GameCamera"
 	game_camera.position = Vector2(640, 360)
 	game_camera.enabled = true
+	game_camera.position_smoothing_enabled = false
 	add_child(game_camera)
-	game_camera.make_current()
+	# Ativa depois de entrar na árvore para evitar iniciar na origem (0, 0).
+	call_deferred("_activate_game_camera", game_camera)
 
 	_add_boundary_wall(Vector2(-24, 360), Vector2(48, 900))
 	_add_boundary_wall(Vector2(1304, 360), Vector2(48, 900))
@@ -261,6 +274,8 @@ func _add_platform(pos: Vector2, size: Vector2, color: Color) -> void:
 	body.collision_layer = 1
 	body.collision_mask = 0
 	body.position = pos
+	body.z_index = -5
+	body.z_as_relative = false
 	var shape := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
 	rectangle.size = size
@@ -293,6 +308,8 @@ func _build_player() -> void:
 	player.set_script(PlayerScript)
 	# Nasce apoiado no piso principal, dentro dos limites da arena.
 	player.position = Vector2(140, 610)
+	player.z_index = 5
+	player.z_as_relative = false
 	player.add_to_group("player")
 
 	var collision := CollisionShape2D.new()
