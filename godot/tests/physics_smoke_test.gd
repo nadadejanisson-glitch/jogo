@@ -45,5 +45,12 @@ func _run_physics_checks() -> void:
 		push_error("FALHA: personagem atravessou a parede esquerda (x=%.2f)." % player.global_position.x)
 		quit(1)
 		return
-	print("OK: piso físico, duas paredes orgânicas e contenção lateral validados.")
+	# Simula queda para fora da arena e verifica retorno ao ponto seguro da sala.
+	player.global_position = Vector2(500.0, 950.0)
+	await physics_frame
+	if player.global_position.distance_to(Vector2(140.0, 610.0)) > 1.0:
+		push_error("FALHA: recuperação de queda não retornou ao ponto seguro: %s." % player.global_position)
+		quit(1)
+		return
+	print("OK: piso, paredes orgânicas, contenção lateral e recuperação de queda validados.")
 	quit(0)
