@@ -24,6 +24,29 @@ func _run_physics_checks() -> void:
 		push_error("FALHA: nenhuma plataforma física de chão foi criada.")
 		quit(1)
 		return
+	# Verifica também a camada visual: o cenário não pode ser apenas colisão invisível.
+	var scenery := game.get_node_or_null("PreScenario")
+	if scenery == null or not scenery.visible:
+		push_error("FALHA: camada visual PreScenario ausente ou invisível.")
+		quit(1)
+		return
+	if scenery.z_index >= 0:
+		push_error("FALHA: cenário deve ficar atrás das plataformas e do jogador.")
+		quit(1)
+		return
+	var floor_body: StaticBody2D = null
+	for ground in grounds:
+		if ground is StaticBody2D and (ground as StaticBody2D).position.y >= 640.0:
+			floor_body = ground as StaticBody2D
+			break
+	if floor_body == null:
+		push_error("FALHA: piso principal contínuo não encontrado.")
+		quit(1)
+		return
+	if floor_body.get_node_or_null("StoneBody") == null or floor_body.get_node_or_null("GrassTop") == null:
+		push_error("FALHA: piso sem corpo de pedra ou superfície de grama visível.")
+		quit(1)
+		return
 	if walls.size() != 2:
 		push_error("FALHA: esperado duas paredes físicas; encontradas %d." % walls.size())
 		quit(1)
@@ -60,5 +83,5 @@ func _run_physics_checks() -> void:
 		push_error("FALHA: recuperação de queda não retornou ao ponto seguro: %s." % player.global_position)
 		quit(1)
 		return
-	print("OK: piso, duas paredes orgânicas e recuperação de queda validados.")
+	print("OK: cenário visual, piso de pedra/grama, colisão, duas paredes e recuperação de queda validados.")
 	quit(0)
