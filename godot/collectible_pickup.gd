@@ -13,6 +13,7 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 4
 	add_to_group("room_pickups")
+	add_to_group("room_geometry")
 	body_entered.connect(_on_body_entered)
 
 	var hitbox := CollisionShape2D.new()
