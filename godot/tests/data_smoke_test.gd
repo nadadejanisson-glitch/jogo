@@ -72,8 +72,31 @@ func _initialize() -> void:
 	if RelicSystem.get_bonus([]).get("hp", -1) != 0:
 		failures.append("Bônus de relíquias vazio deveria ser zero.")
 
+	# Contrato de colisão: jogador na camada 4; projéteis, armadilhas e
+	# coletas devem procurar a camada 4, enquanto o jogador detecta o chão (1).
+	var player_probe = preload("res://player.gd").new()
+	root.add_child(player_probe)
+	if player_probe.collision_layer != 4 or player_probe.collision_mask != 1:
+		failures.append("Máscaras de colisão do jogador inválidas.")
+	player_probe.queue_free()
+	var projectile_probe = preload("res://projectile.gd").new()
+	root.add_child(projectile_probe)
+	if projectile_probe.collision_mask != 4:
+		failures.append("Projéteis inimigos não detectam a camada do jogador.")
+	projectile_probe.queue_free()
+	var trap_probe = preload("res://campaign_trap.gd").new()
+	root.add_child(trap_probe)
+	if trap_probe.collision_mask != 4:
+		failures.append("Armadilhas não detectam a camada do jogador.")
+	trap_probe.queue_free()
+	var pickup_probe = preload("res://health_pickup.gd").new()
+	root.add_child(pickup_probe)
+	if pickup_probe.collision_mask != 4:
+		failures.append("Coletas de vida não detectam a camada do jogador.")
+	pickup_probe.queue_free()
+
 	if failures.is_empty():
-		print("SMOKE TEST OK: 11 regiões, chefes, minibosses, 33 grupos de inimigos, histórias, atributos, 12 armas e 22 relíquias.")
+		print("SMOKE TEST OK: 11 regiões, salas, chefes, minibosses, inimigos, histórias, atributos, armas, relíquias e colisões do jogador.")
 		quit(0)
 	else:
 		for failure in failures:
