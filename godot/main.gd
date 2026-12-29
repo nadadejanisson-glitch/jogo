@@ -107,6 +107,7 @@ func _build_world() -> void:
 	pre_scenario.z_index = -10
 	pre_scenario.z_as_relative = false
 	add_child(pre_scenario)
+	pre_scenario.configure(GameState.current_region_id)
 
 	# Centraliza a câmera no mundo 1280x720. Sem Camera2D, a origem do mundo
 	# fica no centro da tela e os objetos posicionados em 0..1280 podem sair da área visível.
