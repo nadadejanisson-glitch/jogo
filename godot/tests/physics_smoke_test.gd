@@ -69,6 +69,46 @@ func _run_physics_checks() -> void:
 		push_error("FALHA: personagem não está apoiado no piso após 45 frames.")
 		quit(1)
 		return
+	# Testa controles reais do InputMap: andar, saltar e iniciar ataque.
+	var safe_spawn: Vector2 = player.safe_spawn_position
+	player.global_position = safe_spawn
+	player.velocity = Vector2.ZERO
+	for frame in range(3):
+		await physics_frame
+	var start_x := player.global_position.x
+	Input.action_press("move_right")
+	for frame in range(8):
+		await physics_frame
+	Input.action_release("move_right")
+	if player.global_position.x <= start_x + 8.0:
+		push_error("FALHA: comando de movimento não deslocou o jogador.")
+		quit(1)
+		return
+	player.global_position = safe_spawn
+	player.velocity = Vector2.ZERO
+	for frame in range(3):
+		await physics_frame
+	Input.action_press("jump")
+	await physics_frame
+	Input.action_release("jump")
+	await physics_frame
+	if player.global_position.y >= safe_spawn.y - 8.0:
+		push_error("FALHA: comando de salto não elevou o jogador.")
+		quit(1)
+		return
+	for frame in range(50):
+		await physics_frame
+	player.global_position = safe_spawn
+	player.velocity = Vector2.ZERO
+	for frame in range(3):
+		await physics_frame
+	Input.action_press("attack")
+	await physics_frame
+	Input.action_release("attack")
+	if player.attack_cooldown <= 0.0:
+		push_error("FALHA: comando de ataque não iniciou o ciclo de ataque.")
+		quit(1)
+		return
 	# Tenta iniciar o jogador atravessando a barreira esquerda; a física deve contê-lo.
 	player.global_position = Vector2(8.0, 610.0)
 	for frame in range(8):
@@ -92,5 +132,5 @@ func _run_physics_checks() -> void:
 		push_error("FALHA: recuperação de queda não retornou ao ponto seguro: %s." % player.global_position)
 		quit(1)
 		return
-	print("OK: cenário visual, piso de pedra/grama, colisão, duas paredes e recuperação de queda validados.")
+	print("OK: cenário visual, paralaxe, piso, colisões, movimento, salto, ataque, paredes e recuperação de queda validados.")
 	quit(0)
