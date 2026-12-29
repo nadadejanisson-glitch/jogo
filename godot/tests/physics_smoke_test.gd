@@ -68,6 +68,16 @@ func _run_physics_checks() -> void:
 		push_error("FALHA: piso sem corpo de pedra ou superfície de grama visível.")
 		quit(1)
 		return
+	var imported_art := floor_body.get_node_or_null("ImportedArtTiles") as TileMapLayer
+	if imported_art == null or imported_art.tile_set == null or imported_art.get_used_cells().is_empty():
+		push_error("FALHA: tileset CC0 importado não foi aplicado ao piso.")
+		quit(1)
+		return
+	var art_source := imported_art.tile_set.get_source(0) as TileSetAtlasSource
+	if art_source == null or art_source.texture == null:
+		push_error("FALHA: textura do tileset importado não foi carregada.")
+		quit(1)
+		return
 	if walls.size() != 2:
 		push_error("FALHA: esperado duas paredes físicas; encontradas %d." % walls.size())
 		quit(1)
@@ -144,5 +154,5 @@ func _run_physics_checks() -> void:
 		push_error("FALHA: recuperação de queda não retornou ao ponto seguro: %s." % player.global_position)
 		quit(1)
 		return
-	print("OK: cenário visual, paralaxe, piso, colisões, movimento, salto, ataque, paredes e recuperação de queda validados.")
+	print("OK: cenário visual, paralaxe, tileset CC0 importado, piso, colisões, movimento, salto, ataque, paredes e recuperação de queda validados.")
 	quit(0)
