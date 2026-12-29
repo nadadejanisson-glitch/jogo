@@ -7,6 +7,7 @@ const CampaignDirectorScript = preload("res://campaign_director.gd")
 const RegionCatalog = preload("res://region_data.gd")
 const LevelDesign = preload("res://level_design.gd")
 const ParallaxBackdropScript = preload("res://parallax_backdrop.gd")
+const PreScenarioScript = preload("res://pre_scenario.gd")
 const CampaignContent = preload("res://campaign_content.gd")
 const MAGE_DATA = preload("res://data/classes/mago.tres")
 const TANK_DATA = preload("res://data/classes/tank.tres")
@@ -87,6 +88,10 @@ func _build_world() -> void:
 	parallax_backdrop = ParallaxBackdropScript.new()
 	parallax_backdrop.z_index = -1
 	add_child(parallax_backdrop)
+	var pre_scenario := PreScenarioScript.new()
+	pre_scenario.name = "PreScenario"
+	pre_scenario.z_index = -1
+	add_child(pre_scenario)
 
 	# Centraliza a câmera no mundo 1280x720. Sem Camera2D, a origem do mundo
 	# fica no centro da tela e os objetos posicionados em 0..1280 podem sair da área visível.
