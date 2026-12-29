@@ -8,10 +8,14 @@ on:
       - "godot/**"
       - ".github/workflows/build-android.yml"
 
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android:
     name: Exportar APK Android
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Baixar o projeto
         uses: actions/checkout@v4
