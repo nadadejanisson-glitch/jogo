@@ -63,10 +63,15 @@ func _ready() -> void:
 	# O jogador colide apenas com o cenário; inimigos não podem empurrá-lo nem ser empurrados.
 	collision_layer = 4
 	collision_mask = 1
+	floor_snap_length = 8.0
 
 func _physics_process(delta: float) -> void:
 	if current_health <= 0:
 		return
+	# Recuperação de segurança caso uma colisão de cenário falhe: evita queda infinita.
+	if global_position.y > 900.0:
+		global_position = Vector2(140.0, 610.0)
+		velocity = Vector2.ZERO
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	skill_cooldown = maxf(0.0, skill_cooldown - delta)
 	var direction := Input.get_axis("move_left", "move_right")
