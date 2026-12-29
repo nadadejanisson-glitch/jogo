@@ -20,6 +20,17 @@ func _run_physics_checks() -> void:
 		push_error("FALHA: esperado exatamente um jogador; encontrado %d." % players.size())
 		quit(1)
 		return
+	var player := players[0] as CharacterBody2D
+	var pickups := get_nodes_in_group("room_pickups")
+	if pickups.is_empty():
+		push_error("FALHA: nenhuma coleta de cristal/gema foi criada na sala.")
+		quit(1)
+		return
+	for pickup in pickups:
+		if not pickup is Area2D or (pickup as Area2D).collision_mask != 4:
+			push_error("FALHA: coleta não detecta a camada de colisão do jogador.")
+			quit(1)
+			return
 	if grounds.is_empty():
 		push_error("FALHA: nenhuma plataforma física de chão foi criada.")
 		quit(1)
@@ -82,7 +93,6 @@ func _run_physics_checks() -> void:
 		push_error("FALHA: esperado duas paredes físicas; encontradas %d." % walls.size())
 		quit(1)
 		return
-	var player := players[0] as CharacterBody2D
 	if (player.collision_mask & 1) == 0:
 		push_error("FALHA: máscara do jogador não detecta o cenário.")
 		quit(1)
@@ -154,5 +164,5 @@ func _run_physics_checks() -> void:
 		push_error("FALHA: recuperação de queda não retornou ao ponto seguro: %s." % player.global_position)
 		quit(1)
 		return
-	print("OK: cenário visual, paralaxe, tileset CC0 importado, piso, colisões, movimento, salto, ataque, paredes e recuperação de queda validados.")
+	print("OK: cenário visual, paralaxe, tileset CC0, cristais/gemas coletáveis, piso, colisões, movimento, salto, ataque, paredes e recuperação de queda validados.")
 	quit(0)
