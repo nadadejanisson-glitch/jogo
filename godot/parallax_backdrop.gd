@@ -62,8 +62,11 @@ func _add_ridge(layer: Node2D, tint: Color, factor: float, baseline: float, ampl
 func _process(_delta: float) -> void:
 	if not is_instance_valid(follow_target):
 		return
-	var target_x := follow_target.global_position.x
+	# O ponto neutro é o centro da arena. Usar a posição absoluta do jogador
+	# deslocava as camadas sempre para a esquerda e podia revelar vazios à direita.
+	var camera_center_x := 640.0
+	var relative_x := follow_target.global_position.x - camera_center_x
 	for layer in [far_layer, middle_layer, near_layer]:
 		if is_instance_valid(layer):
 			var factor := float(layer.get_meta("parallax_factor", 0.0))
-			layer.position.x = -target_x * factor
+			layer.position.x = -relative_x * factor
