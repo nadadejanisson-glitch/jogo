@@ -1,10 +1,22 @@
 extends Node2D
 class_name PreScenario
 
-# Base visual procedural da Floresta das Raízes.
+# Base visual procedural para as regiões da campanha.
 # A geometria física continua separada em main.gd/LevelDesign.
 const W := 1280.0
 const H := 720.0
+const REGION_TINTS := {
+	1: Color("#ffffff"), 2: Color("#b7d9a0"), 3: Color("#d4a58c"),
+	4: Color("#b9d4ee"), 5: Color("#9ed5e0"), 6: Color("#e4a17b"),
+	7: Color("#c5d9f2"), 8: Color("#d6b9e8"), 9: Color("#a9c5ee"),
+	10: Color("#b7a8e0"), 11: Color("#9f91d0")
+}
+var region_id: int = 1
+
+func configure(selected_region: int) -> void:
+	region_id = clampi(selected_region, 1, 11)
+	modulate = REGION_TINTS.get(region_id, Color.WHITE)
+	queue_redraw()
 
 func _ready() -> void:
 	z_index = -10
