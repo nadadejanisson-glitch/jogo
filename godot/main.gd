@@ -119,8 +119,8 @@ func _build_world() -> void:
 	# Ativa depois de entrar na árvore para evitar iniciar na origem (0, 0).
 	call_deferred("_activate_game_camera", game_camera)
 
-	_add_boundary_wall(Vector2(-24, 360), Vector2(48, 900))
-	_add_boundary_wall(Vector2(1304, 360), Vector2(48, 900))
+	_add_boundary_wall(Vector2(-12, 360), Vector2(48, 900), -1)
+	_add_boundary_wall(Vector2(1292, 360), Vector2(48, 900), 1)
 	activate_room(1)
 	# Limites invisíveis impedem o personagem e os inimigos de saírem da arena.
 
@@ -290,16 +290,65 @@ func _add_platform(pos: Vector2, size: Vector2, color: Color) -> void:
 	body.add_child(visual)
 	add_child(body)
 
-func _add_boundary_wall(pos: Vector2, size: Vector2) -> void:
+func _add_boundary_wall(pos: Vector2, size: Vector2, side: int) -> void:
+	# Barreira física contínua: o visual orgânico é separado da colisão.
 	var wall := StaticBody2D.new()
-	wall.position = pos
+	wall.name = "OrganicArenaWallLeft" if side < 0 else "OrganicArenaWallRight"
+	wall.add_to_group("arena_boundary")
 	wall.collision_layer = 1
 	wall.collision_mask = 0
+	wall.position = pos
 	var shape := CollisionShape2D.new()
+	shape.name = "SolidCollision"
 	var rectangle := RectangleShape2D.new()
 	rectangle.size = size
 	shape.shape = rectangle
 	wall.add_child(shape)
+
+	# Silhueta de rocha/raízes na borda interna da arena.
+	var edge := Polygon2D.new()
+	edge.name = "OrganicStoneWall"
+	if side < 0:
+		edge.polygon = PackedVector2Array([
+			Vector2(-18, -450), Vector2(22, -450), Vector2(30, -390),
+			Vector2(18, -330), Vector2(34, -270), Vector2(20, -205),
+			Vector2(32, -145), Vector2(18, -80), Vector2(30, -20),
+			Vector2(18, 45), Vector2(34, 105), Vector2(18, 170),
+			Vector2(30, 235), Vector2(18, 300), Vector2(30, 365),
+			Vector2(18, 450), Vector2(-18, 450)
+		])
+	else:
+		edge.polygon = PackedVector2Array([
+			Vector2(18, -450), Vector2(-22, -450), Vector2(-30, -390),
+			Vector2(-18, -330), Vector2(-34, -270), Vector2(-20, -205),
+			Vector2(-32, -145), Vector2(-18, -80), Vector2(-30, -20),
+			Vector2(-18, 45), Vector2(-34, 105), Vector2(-18, 170),
+			Vector2(-30, 235), Vector2(-18, 300), Vector2(-30, 365),
+			Vector2(-18, 450), Vector2(18, 450)
+		])
+	edge.color = Color("#263b3a")
+	edge.z_index = -4
+	wall.add_child(edge)
+
+	# Raízes sobrepostas dão leitura orgânica sem alterar a hitbox.
+	for index in range(5):
+		var root := Polygon2D.new()
+		var y := -330.0 + float(index) * 165.0
+		if side < 0:
+			root.polygon = PackedVector2Array([
+				Vector2(8, y - 10), Vector2(62, y + 8),
+				Vector2(74, y + 18), Vector2(55, y + 20),
+				Vector2(8, y + 5)
+			])
+		else:
+			root.polygon = PackedVector2Array([
+				Vector2(-8, y - 10), Vector2(-62, y + 8),
+				Vector2(-74, y + 18), Vector2(-55, y + 20),
+				Vector2(-8, y + 5)
+			])
+		root.color = Color("#405448")
+		root.z_index = -3
+		wall.add_child(root)
 	add_child(wall)
 
 func _build_player() -> void:
