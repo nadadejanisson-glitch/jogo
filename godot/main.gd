@@ -284,12 +284,38 @@ func _add_platform(pos: Vector2, size: Vector2, color: Color) -> void:
 	shape.shape = rectangle
 	body.add_child(shape)
 	var visual := Polygon2D.new()
+	visual.name = "StoneBody"
 	visual.polygon = PackedVector2Array([
 		Vector2(-size.x / 2, -size.y / 2), Vector2(size.x / 2, -size.y / 2),
 		Vector2(size.x / 2, size.y / 2), Vector2(-size.x / 2, size.y / 2)
 	])
 	visual.color = color
 	body.add_child(visual)
+	var grass := Polygon2D.new()
+	grass.name = "GrassTop"
+	grass.polygon = PackedVector2Array([
+		Vector2(-size.x / 2, -size.y / 2), Vector2(size.x / 2, -size.y / 2),
+		Vector2(size.x / 2, -size.y / 2 + 9), Vector2(-size.x / 2, -size.y / 2 + 9)
+	])
+	grass.color = Color("#78a84e")
+	body.add_child(grass)
+	var soil_edge := Polygon2D.new()
+	soil_edge.name = "SoilEdge"
+	soil_edge.polygon = PackedVector2Array([
+		Vector2(-size.x / 2, -size.y / 2 + 9), Vector2(size.x / 2, -size.y / 2 + 9),
+		Vector2(size.x / 2, -size.y / 2 + 14), Vector2(-size.x / 2, -size.y / 2 + 14)
+	])
+	soil_edge.color = Color("#a2c66b")
+	body.add_child(soil_edge)
+	for index in range(maxi(2, int(size.x / 115.0))):
+		var detail := Polygon2D.new()
+		var x := -size.x / 2 + 28.0 + float(index) * 105.0
+		detail.polygon = PackedVector2Array([
+			Vector2(x, -size.y / 2 + 22), Vector2(x + 22, -size.y / 2 + 19),
+			Vector2(x + 36, -size.y / 2 + 25), Vector2(x + 12, -size.y / 2 + 29)
+		])
+		detail.color = Color("#263f3d", 0.55)
+		body.add_child(detail)
 	add_child(body)
 
 func _add_boundary_wall(pos: Vector2, size: Vector2, side: int) -> void:
