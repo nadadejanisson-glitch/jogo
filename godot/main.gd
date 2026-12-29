@@ -264,7 +264,9 @@ func activate_room(area_number: int) -> void:
 	for platform in room.get("platforms", []):
 		_add_platform(platform["position"], platform["size"], Color("#405d7d"))
 	if is_instance_valid(player):
-		player.position = room.get("entry", Vector2(140, 610))
+		var entry: Vector2 = room.get("entry", Vector2(140, 610))
+		player.position = entry
+		player.set_safe_spawn_position(entry)
 
 func _add_platform(pos: Vector2, size: Vector2, color: Color) -> void:
 	var body := StaticBody2D.new()
