@@ -13,14 +13,12 @@ func _ready() -> void:
 
 func _draw() -> void:
 	# Céu em degradê por faixas, para não depender de textura externa.
-	draw_rect(Rect2(0, 0, W, H), Color("#172b3c"))
-	draw_rect(Rect2(0, 0, W, 190), Color("#203b4b"))
+	# O céu e as serras distantes ficam a cargo do ParallaxBackdrop.
+	# Não pintar um retângulo opaco aqui: isso esconderia as camadas de paralaxe.
 	draw_circle(Vector2(1030, 145), 43, Color("#c4d5b6"))
 	draw_circle(Vector2(1045, 133), 39, Color("#203b4b"))
 
-	# Montanhas distantes e névoa.
-	_poly([Vector2(-20, 500), Vector2(145, 285), Vector2(300, 470), Vector2(480, 250), Vector2(690, 470), Vector2(900, 300), Vector2(1110, 465), Vector2(1310, 290), Vector2(1310, 650), Vector2(-20, 650)], Color("#294957"))
-	_poly([Vector2(-20, 555), Vector2(180, 390), Vector2(360, 535), Vector2(560, 365), Vector2(760, 545), Vector2(980, 390), Vector2(1170, 540), Vector2(1310, 420), Vector2(1310, 660), Vector2(-20, 660)], Color("#315b5b"))
+	# Névoa translúcida sobre as serras de paralaxe.
 	for i in range(5):
 		var y := 390.0 + float(i) * 43.0
 		draw_line(Vector2(0, y), Vector2(W, y + 18), Color(0.62, 0.82, 0.78, 0.045), 18.0)
