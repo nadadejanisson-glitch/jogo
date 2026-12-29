@@ -30,9 +30,6 @@ static func get_room_definition(region_id: int, area_number: int) -> Dictionary:
 	var room_type := ["entrada", "travessia", "arena"][area - 1]
 	var room_name := ["Portão de Entrada", "Caminho das Ruínas", "Arena do Guardião"][area - 1]
 	var platforms: Array = []
-	var seed_value := region * 101 + area * 37
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
 	match area:
 		1:
 			platforms = [
@@ -41,11 +38,12 @@ static func get_room_definition(region_id: int, area_number: int) -> Dictionary:
 				{"position":Vector2(960, 535),"size":Vector2(210, 26)}
 			]
 		2:
+			# Plataformas próximas o bastante para o salto da classe mais pesada.
 			platforms = [
-				{"position":Vector2(220, 555),"size":Vector2(170, 26)},
-				{"position":Vector2(470, 465),"size":Vector2(190, 26)},
-				{"position":Vector2(740, 365),"size":Vector2(190, 26)},
-				{"position":Vector2(1030, 475),"size":Vector2(190, 26)}
+				{"position":Vector2(280, 555),"size":Vector2(180, 26)},
+				{"position":Vector2(500, 465),"size":Vector2(180, 26)},
+				{"position":Vector2(720, 375),"size":Vector2(180, 26)},
+				{"position":Vector2(980, 465),"size":Vector2(180, 26)}
 			]
 		3:
 			platforms = [
