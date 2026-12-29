@@ -13,7 +13,7 @@ const MAGE_DATA = preload("res://data/classes/mago.tres")
 const TANK_DATA = preload("res://data/classes/tank.tres")
 const BALANCED_DATA = preload("res://data/classes/equilibrado.tres")
 const SKY := Color("#101d36")
-const FLOOR_COLOR := Color("#33465f")
+const FLOOR_COLOR := Color("#394b3a")
 
 var player: CharacterBody2D
 var left_button: Button
@@ -263,7 +263,7 @@ func activate_room(area_number: int) -> void:
 			old.queue_free()
 	_add_platform(Vector2(640, 680), Vector2(1280, 80), FLOOR_COLOR)
 	for platform in room.get("platforms", []):
-		_add_platform(platform["position"], platform["size"], Color("#405d7d"))
+		_add_platform(platform["position"], platform["size"], Color("#596b4d"))
 	if is_instance_valid(player):
 		var entry: Vector2 = room.get("entry", Vector2(140, 610))
 		player.position = entry
