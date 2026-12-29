@@ -8,6 +8,9 @@ const RegionCatalog = preload("res://region_data.gd")
 const LevelDesign = preload("res://level_design.gd")
 const ParallaxBackdropScript = preload("res://parallax_backdrop.gd")
 const PreScenarioScript = preload("res://pre_scenario.gd")
+const CollectiblePickupScript = preload("res://collectible_pickup.gd")
+const BLUE_CRYSTAL_TEXTURE: Texture2D = preload("res://assets/collectibles/blue_crystal.png")
+const GREEN_GEM_TEXTURE: Texture2D = preload("res://assets/collectibles/green_gem.png")
 const CampaignContent = preload("res://campaign_content.gd")
 const MAGE_DATA = preload("res://data/classes/mago.tres")
 const TANK_DATA = preload("res://data/classes/tank.tres")
@@ -264,6 +267,19 @@ func activate_room(area_number: int) -> void:
 	_add_platform(Vector2(640, 680), Vector2(1280, 80), FLOOR_COLOR)
 	for platform in room.get("platforms", []):
 		_add_platform(platform["position"], platform["size"], Color("#596b4d"))
+	# Cristais e gemas CC0 como coletas de ouro, sem alterar a física das plataformas.
+	var platform_list: Array = room.get("platforms", [])
+	for index in range(platform_list.size()):
+		var platform: Dictionary = platform_list[index]
+		var pickup := CollectiblePickupScript.new()
+		pickup.value = 5 if index < platform_list.size() - 1 else 10
+		pickup.pickup_texture = BLUE_CRYSTAL_TEXTURE if index < platform_list.size() - 1 else GREEN_GEM_TEXTURE
+		pickup.position = Vector2(
+			float(platform["position"].x),
+			float(platform["position"].y) - float(platform["size"].y) * 0.5 - 22.0
+		)
+		pickup.z_index = 6
+		add_child(pickup)
 	if is_instance_valid(player):
 		var entry: Vector2 = room.get("entry", Vector2(140, 610))
 		player.position = entry
