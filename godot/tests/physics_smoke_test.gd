@@ -29,7 +29,7 @@ func _run_physics_checks() -> void:
 		quit(1)
 		return
 	var player := players[0] as CharacterBody2D
-	if player.collision_mask & 1 == 0:
+	if (player.collision_mask & 1) == 0:
 		push_error("FALHA: máscara do jogador não detecta o cenário.")
 		quit(1)
 		return
