@@ -43,6 +43,18 @@ func _run_physics_checks() -> void:
 		push_error("FALHA: paralaxe deve ficar atrás do cenário de primeiro plano.")
 		quit(1)
 		return
+	# O deslocamento das camadas deve ser relativo ao centro da câmera,
+	# mantendo os três fundos dentro da cobertura da arena nos dois extremos.
+	player.global_position.x = 140.0
+	backdrop._process(0.0)
+	var near_left_offset: float = backdrop.near_layer.position.x
+	player.global_position.x = 1140.0
+	backdrop._process(0.0)
+	var near_right_offset: float = backdrop.near_layer.position.x
+	if not is_equal_approx(near_left_offset, 210.0) or not is_equal_approx(near_right_offset, -210.0):
+		push_error("FALHA: paralaxe não está centralizada corretamente (%.1f / %.1f)." % [near_left_offset, near_right_offset])
+		quit(1)
+		return
 	var floor_body: StaticBody2D = null
 	for ground in grounds:
 		if ground is StaticBody2D and (ground as StaticBody2D).position.y >= 640.0:
