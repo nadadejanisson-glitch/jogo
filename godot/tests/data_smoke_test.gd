@@ -29,6 +29,28 @@ func _initialize() -> void:
 			failures.append("Região %d não possui três salas conectadas." % region_id)
 		for area in range(1, 4):
 			var room: Dictionary = LevelDesign.get_room_definition(region_id, area)
+			# Confere a rota de plataformas com a classe de menor salto.
+			var route_platforms: Array = room.get("platforms", [])
+			var jump_speed := 500.0
+			var horizontal_speed := 190.0
+			var gravity := float(ProjectSettings.get_setting("physics/2d/default_gravity"))
+			var first_platform: Dictionary = route_platforms[0]
+			var first_top := float(first_platform.position.y - first_platform.size.y * 0.5)
+			var first_gap := maxf(0.0, float(first_platform.position.x - first_platform.size.x * 0.5) - 157.0)
+			var first_rise := 640.0 - first_top
+			var first_root := jump_speed * jump_speed - 2.0 * gravity * first_rise
+			if first_root < 0.0:
+				failures.append("Primeira plataforma da sala %d da região %d excede o salto do Tank." % [area, region_id])
+			elif first_gap > horizontal_speed * (jump_speed + sqrt(first_root)) / gravity:
+				failures.append("Primeira plataforma da sala %d da região %d está fora do alcance do Tank." % [area, region_id])
+			for platform_index in range(route_platforms.size() - 1):
+				var current: Dictionary = route_platforms[platform_index]
+				var following: Dictionary = route_platforms[platform_index + 1]
+				var gap := maxf(0.0, float(following.position.x - following.size.x * 0.5) - float(current.position.x + current.size.x * 0.5))
+				var rise := maxf(0.0, float(current.position.y - current.size.y * 0.5) - float(following.position.y - following.size.y * 0.5))
+				var discriminant := jump_speed * jump_speed - 2.0 * gravity * rise
+				if discriminant < 0.0 or gap > horizontal_speed * (jump_speed + sqrt(maxf(0.0, discriminant))) / gravity:
+					failures.append("Salto entre plataformas %d e %d impossível para Tank na sala %d da região %d." % [platform_index + 1, platform_index + 2, area, region_id])
 			if room.get("platforms", []).size() < 3 or room.get("hazard_lanes", []).size() != 2:
 				failures.append("Sala %d da região %d sem geometria ou faixas de perigo." % [area, region_id])
 			if int(room.get("width", 0)) != 1280 or int(room.get("height", 0)) != 720:
