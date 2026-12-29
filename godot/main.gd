@@ -247,6 +247,10 @@ func activate_room(area_number: int) -> void:
 func _add_platform(pos: Vector2, size: Vector2, color: Color) -> void:
 	var body := StaticBody2D.new()
 	body.add_to_group("room_geometry")
+	body.add_to_group("ground")
+	# Colisão explícita: camada 1 é o cenário, detectada pela máscara do jogador.
+	body.collision_layer = 1
+	body.collision_mask = 0
 	body.position = pos
 	var shape := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
