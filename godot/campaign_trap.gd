@@ -27,7 +27,7 @@ const TRAP_COLORS := {
 
 func _ready() -> void:
 	collision_layer = 0
-	collision_mask = 1
+	collision_mask = 4
 	monitoring = true
 	body_entered.connect(_on_body_entered)
 	var shape_node := CollisionShape2D.new()
