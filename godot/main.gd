@@ -76,21 +76,25 @@ func _get_selected_data() -> Resource:
 			return MAGE_DATA
 
 func _build_world() -> void:
-	var background := ColorRect.new()
+	# Fundo desenhado no mundo 2D, atrás do cenário. Evita que um
+	# CanvasLayer de fundo cubra as montanhas, ruínas e o piso no Android.
+	var background := Polygon2D.new()
+	background.name = "WorldBackground"
+	background.polygon = PackedVector2Array([
+		Vector2(0, 0), Vector2(1280, 0),
+		Vector2(1280, 720), Vector2(0, 720)
+	])
 	background.color = SKY
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var background_layer := CanvasLayer.new()
-	background_layer.layer = -1
-	add_child(background_layer)
-	background_layer.add_child(background)
+	background.z_index = -100
+	add_child(background)
 
 	var stage: Dictionary = LevelDesign.get_stage(GameState.current_region_id)
 	parallax_backdrop = ParallaxBackdropScript.new()
-	parallax_backdrop.z_index = -1
+	parallax_backdrop.z_index = -20
 	add_child(parallax_backdrop)
 	var pre_scenario := PreScenarioScript.new()
 	pre_scenario.name = "PreScenario"
-	pre_scenario.z_index = -1
+	pre_scenario.z_index = -10
 	add_child(pre_scenario)
 
 	# Centraliza a câmera no mundo 1280x720. Sem Camera2D, a origem do mundo
