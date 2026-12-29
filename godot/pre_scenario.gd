@@ -53,18 +53,8 @@ func _build_backdrop() -> void:
 	_rect(0, 575, 1280, 2, Color(0.65, 0.78, 0.78, 0.08))
 
 func _build_floor() -> void:
-	var floor_body := StaticBody2D.new()
-	floor_body.name = "PreScenarioFloor"
-	floor_body.collision_layer = 1
-	floor_body.collision_mask = 0
-	floor_body.add_to_group("ground")
-	var collision := CollisionShape2D.new()
-	var shape := RectangleShape2D.new()
-	shape.size = Vector2(1320, 160)
-	collision.shape = shape
-	floor_body.add_child(collision)
-	floor_body.position = Vector2(640, FLOOR_TOP + 80)
-	add_child(floor_body)
+	# O piso físico único é criado pela sala em main.gd (grupo room_geometry).
+	# Aqui ficam somente os detalhes visuais, evitando colisões duplicadas.
 	# Piso bem visível, com borda clara e blocos de pedra.
 	_rect(-20, FLOOR_TOP, 1320, 80, FLOOR_COLOR)
 	_rect(-20, FLOOR_TOP, 1320, 8, FLOOR_EDGE)
