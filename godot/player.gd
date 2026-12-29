@@ -26,6 +26,7 @@ var is_attacking: bool = false
 var death_emitted: bool = false
 var weapon_name: String = ""
 var weapon_data: Dictionary = {}
+var safe_spawn_position: Vector2 = Vector2(140.0, 610.0)
 
 func apply_character_data(data: Resource) -> void:
 	if data == null:
@@ -64,13 +65,17 @@ func _ready() -> void:
 	collision_layer = 4
 	collision_mask = 1
 	floor_snap_length = 8.0
+	safe_spawn_position = global_position
+
+func set_safe_spawn_position(position: Vector2) -> void:
+	safe_spawn_position = position
 
 func _physics_process(delta: float) -> void:
 	if current_health <= 0:
 		return
 	# Recuperação de segurança caso uma colisão de cenário falhe: evita queda infinita.
 	if global_position.y > 900.0:
-		global_position = Vector2(140.0, 610.0)
+		global_position = safe_spawn_position
 		velocity = Vector2.ZERO
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	skill_cooldown = maxf(0.0, skill_cooldown - delta)
