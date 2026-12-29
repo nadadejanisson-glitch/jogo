@@ -308,6 +308,26 @@ func _add_platform(pos: Vector2, size: Vector2, color: Color) -> void:
 	])
 	soil_edge.color = Color("#a2c66b")
 	body.add_child(soil_edge)
+	# Tile art CC0 (Kenney Simplified Platformer), 16x16.
+	# A camada é apenas visual; a colisão continua sendo o RectangleShape2D acima.
+	var art_texture: Texture2D = load("res://assets/environment/kenney_platformer/platformPack_tilesheet.png")
+	if art_texture != null:
+		var atlas := TileSetAtlasSource.new()
+		atlas.texture = art_texture
+		atlas.texture_region_size = Vector2i(16, 16)
+		atlas.create_tile(Vector2i(0, 0))
+		var art_set := TileSet.new()
+		art_set.tile_size = Vector2i(16, 16)
+		art_set.add_source(atlas, 0)
+		var art_layer := TileMapLayer.new()
+		art_layer.name = "ImportedArtTiles"
+		art_layer.tile_set = art_set
+		art_layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art_layer.position = Vector2(-size.x * 0.5, -size.y * 0.5)
+		art_layer.z_index = 2
+		for tile_x in range(ceili(size.x / 16.0)):
+			art_layer.set_cell(Vector2i(tile_x, 0), 0, Vector2i(0, 0))
+		body.add_child(art_layer)
 	for index in range(maxi(2, int(size.x / 115.0))):
 		var detail := Polygon2D.new()
 		var x := -size.x / 2 + 28.0 + float(index) * 105.0
