@@ -10,9 +10,13 @@ on:
       - "godot/**"
       - ".github/workflows/godot-validation.yml"
 
+concurrency:
+  group: godot-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   parse-project:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
