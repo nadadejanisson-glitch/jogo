@@ -9,7 +9,7 @@ var base_y: float = 0.0
 func _ready() -> void:
 	base_y = position.y
 	collision_layer = 0
-	collision_mask = 1
+	collision_mask = 4
 	body_entered.connect(_on_body_entered)
 	var hitbox := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
