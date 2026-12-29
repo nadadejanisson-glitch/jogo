@@ -1,0 +1,49 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("_run_physics_checks")
+
+func _run_physics_checks() -> void:
+	var packed := load("res://Main.tscn") as PackedScene
+	if packed == null:
+		push_error("FALHA: Main.tscn não carregou.")
+		quit(1)
+		return
+	var game := packed.instantiate()
+	root.add_child(game)
+	for frame in range(45):
+		await physics_frame
+	var players := get_nodes_in_group("player")
+	var grounds := get_nodes_in_group("ground")
+	var walls := get_nodes_in_group("arena_boundary")
+	if players.size() != 1:
+		push_error("FALHA: esperado exatamente um jogador; encontrado %d." % players.size())
+		quit(1)
+		return
+	if grounds.is_empty():
+		push_error("FALHA: nenhuma plataforma física de chão foi criada.")
+		quit(1)
+		return
+	if walls.size() != 2:
+		push_error("FALHA: esperado duas paredes físicas; encontradas %d." % walls.size())
+		quit(1)
+		return
+	var player := players[0] as CharacterBody2D
+	if player.collision_mask & 1 == 0:
+		push_error("FALHA: máscara do jogador não detecta o cenário.")
+		quit(1)
+		return
+	if not player.is_on_floor():
+		push_error("FALHA: personagem não está apoiado no piso após 45 frames.")
+		quit(1)
+		return
+	# Tenta iniciar o jogador atravessando a barreira esquerda; a física deve contê-lo.
+	player.global_position = Vector2(8.0, 610.0)
+	for frame in range(8):
+		await physics_frame
+	if player.global_position.x < 27.0:
+		push_error("FALHA: personagem atravessou a parede esquerda (x=%.2f)." % player.global_position.x)
+		quit(1)
+		return
+	print("OK: piso físico, duas paredes orgânicas e contenção lateral validados.")
+	quit(0)
