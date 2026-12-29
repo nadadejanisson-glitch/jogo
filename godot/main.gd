@@ -274,9 +274,11 @@ func activate_room(area_number: int) -> void:
 		var pickup := CollectiblePickupScript.new()
 		pickup.value = 5 if index < platform_list.size() - 1 else 10
 		pickup.pickup_texture = BLUE_CRYSTAL_TEXTURE if index < platform_list.size() - 1 else GREEN_GEM_TEXTURE
+		var platform_position: Vector2 = platform["position"]
+		var platform_size: Vector2 = platform["size"]
 		pickup.position = Vector2(
-			float(platform["position"].x),
-			float(platform["position"].y) - float(platform["size"].y) * 0.5 - 22.0
+			platform_position.x,
+			platform_position.y - platform_size.y * 0.5 - 22.0
 		)
 		pickup.z_index = 6
 		add_child(pickup)
