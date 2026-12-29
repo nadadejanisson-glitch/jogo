@@ -1,94 +1,96 @@
 extends Node2D
 class_name PreScenario
 
-# Cenário provisório jogável: ruínas antigas, silhuetas ao fundo e piso físico.
-# A arte final pode substituir este módulo sem alterar o personagem ou as fases.
-
-const FLOOR_TOP := 640.0
-const FLOOR_COLOR := Color("#4b5968")
-const FLOOR_EDGE := Color("#91a7a8")
+# Base visual procedural da Floresta das Raízes.
+# A geometria física continua separada em main.gd/LevelDesign.
+const W := 1280.0
+const H := 720.0
 
 func _ready() -> void:
-	_build_backdrop()
-	_build_floor()
-	_build_ruins()
-	_build_ground_details()
+	z_index = -10
+	z_as_relative = false
+	queue_redraw()
 
-func _poly(points: PackedVector2Array, color: Color, parent: Node2D = self) -> Polygon2D:
-	var item := Polygon2D.new()
-	item.polygon = points
-	item.color = color
-	parent.add_child(item)
-	return item
+func _draw() -> void:
+	# Céu em degradê por faixas, para não depender de textura externa.
+	draw_rect(Rect2(0, 0, W, H), Color("#172b3c"))
+	draw_rect(Rect2(0, 0, W, 190), Color("#203b4b"))
+	draw_circle(Vector2(1030, 145), 43, Color("#c4d5b6"))
+	draw_circle(Vector2(1045, 133), 39, Color("#203b4b"))
 
-func _rect(x: float, y: float, w: float, h: float, color: Color, parent: Node2D = self) -> Polygon2D:
-	return _poly(PackedVector2Array([
-		Vector2(x, y), Vector2(x + w, y),
-		Vector2(x + w, y + h), Vector2(x, y + h)
-	]), color, parent)
+	# Montanhas distantes e névoa.
+	_poly([Vector2(-20, 500), Vector2(145, 285), Vector2(300, 470), Vector2(480, 250), Vector2(690, 470), Vector2(900, 300), Vector2(1110, 465), Vector2(1310, 290), Vector2(1310, 650), Vector2(-20, 650)], Color("#294957"))
+	_poly([Vector2(-20, 555), Vector2(180, 390), Vector2(360, 535), Vector2(560, 365), Vector2(760, 545), Vector2(980, 390), Vector2(1170, 540), Vector2(1310, 420), Vector2(1310, 660), Vector2(-20, 660)], Color("#315b5b"))
+	for i in range(5):
+		var y := 390.0 + float(i) * 43.0
+		draw_line(Vector2(0, y), Vector2(W, y + 18), Color(0.62, 0.82, 0.78, 0.045), 18.0)
 
-func _build_backdrop() -> void:
-	# Lua, montanhas e névoa: formas simples para não depender de sprites.
-	var moon := Polygon2D.new()
+	# Cachoeira ao fundo, atrás da área de jogo.
+	draw_rect(Rect2(872, 385, 64, 175), Color("#477f87"))
+	draw_rect(Rect2(884, 392, 12, 164), Color("#83c4c0"))
+	draw_rect(Rect2(908, 402, 9, 151), Color("#6aa9ae"))
+	draw_rect(Rect2(927, 415, 5, 136), Color("#9bd4c8"))
+	draw_ellipse(Vector2(905, 565), Vector2(62, 10), Color(0.53, 0.78, 0.76, 0.45))
+
+	# Árvores grandes nas bordas e copas em silhueta.
+	_draw_tree(35, 625, 1.25, Color("#183b38"))
+	_draw_tree(260, 615, 0.72, Color("#1d4840"))
+	_draw_tree(650, 620, 0.88, Color("#1a413d"))
+	_draw_tree(1195, 625, 1.18, Color("#173a36"))
+
+	# Ruínas antigas: arcos, pilares quebrados e blocos de pedra.
+	_draw_ruin(145, 590, 0.9)
+	_draw_ruin(1080, 600, 1.0)
+	draw_rect(Rect2(480, 495, 24, 118), Color("#405b57"))
+	draw_rect(Rect2(469, 486, 46, 13), Color("#71847a"))
+	draw_rect(Rect2(760, 520, 21, 93), Color("#3b5652"))
+	draw_rect(Rect2(750, 511, 42, 12), Color("#71847a"))
+
+	# Vegetação baixa e pedras nas extremidades, mantendo o centro livre.
+	_draw_bush(65, 636, 1.0)
+	_draw_bush(210, 638, 0.7)
+	_draw_bush(1010, 637, 0.8)
+	_draw_bush(1210, 638, 1.1)
+	for p in [Vector2(72, 560), Vector2(310, 520), Vector2(570, 580), Vector2(990, 575), Vector2(1160, 540)]:
+		draw_circle(p, 3.0, Color("#b8f078"))
+		draw_circle(p, 8.0, Color(0.65, 0.95, 0.40, 0.12))
+
+func _poly(points: PackedVector2Array, tint: Color) -> void:
+	draw_colored_polygon(points, tint)
+
+func _draw_tree(x: float, base_y: float, scale: float, tint: Color) -> void:
+	var trunk_w := 30.0 * scale
+	var trunk_h := 245.0 * scale
+	draw_rect(Rect2(x - trunk_w * 0.5, base_y - trunk_h, trunk_w, trunk_h), Color("#493f35"))
+	draw_rect(Rect2(x - trunk_w * 0.15, base_y - trunk_h, trunk_w * 0.22, trunk_h), Color("#66523b"))
+	for i in range(7):
+		var ox := (float(i % 3) - 1.0) * 54.0 * scale
+		var oy := -trunk_h - float(i / 3) * 32.0 * scale
+		var r := (48.0 + float(i % 2) * 12.0) * scale
+		draw_circle(Vector2(x + ox, base_y + oy), r, tint)
+		draw_circle(Vector2(x + ox - r * 0.22, base_y + oy - r * 0.22), r * 0.52, tint.lightened(0.10))
+
+func _draw_ruin(x: float, base_y: float, scale: float) -> void:
+	var w := 82.0 * scale
+	var h := 205.0 * scale
+	var stone := Color("#526b64")
+	var light := Color("#82958a")
+	draw_rect(Rect2(x, base_y - h, 17.0 * scale, h), stone)
+	draw_rect(Rect2(x + w - 17.0 * scale, base_y - h, 17.0 * scale, h), stone)
+	draw_rect(Rect2(x - 8.0 * scale, base_y - h - 13.0 * scale, w + 16.0 * scale, 18.0 * scale), light)
+	draw_rect(Rect2(x + 8.0 * scale, base_y - h + 22.0 * scale, 9.0 * scale, 4.0 * scale), Color("#b1c2a1"))
+	draw_rect(Rect2(x + w - 19.0 * scale, base_y - h + 76.0 * scale, 11.0 * scale, 5.0 * scale), Color("#b1c2a1"))
+
+func _draw_bush(x: float, y: float, scale: float) -> void:
+	var green := Color("#28563d")
+	for i in range(5):
+		var r := (14.0 + float(i % 2) * 5.0) * scale
+		draw_circle(Vector2(x + (float(i) - 2.0) * 15.0 * scale, y - r * 0.6), r, green)
+	draw_line(Vector2(x - 34.0 * scale, y), Vector2(x + 35.0 * scale, y), Color("#82a95c"), 3.0)
+
+func _draw_ellipse(center: Vector2, radii: Vector2, tint: Color) -> void:
 	var points := PackedVector2Array()
-	for i in range(40):
-		var a := TAU * float(i) / 40.0
-		points.append(Vector2(cos(a) * 48.0, sin(a) * 48.0))
-	moon.polygon = points
-	moon.position = Vector2(1030, 145)
-	moon.color = Color("#b8c5bd")
-	add_child(moon)
-	_poly(PackedVector2Array([
-		Vector2(-30, 560), Vector2(170, 330), Vector2(330, 500),
-		Vector2(520, 300), Vector2(760, 520), Vector2(960, 350),
-		Vector2(1310, 555), Vector2(1310, 720), Vector2(-30, 720)
-	]), Color("#253b48"))
-	_poly(PackedVector2Array([
-		Vector2(-20, 610), Vector2(210, 455), Vector2(390, 585),
-		Vector2(610, 430), Vector2(820, 590), Vector2(1060, 455),
-		Vector2(1300, 600), Vector2(1300, 720), Vector2(-20, 720)
-	]), Color("#304b55"))
-	# Faixas horizontais de névoa.
-	_rect(0, 520, 1280, 3, Color(0.65, 0.78, 0.78, 0.10))
-	_rect(0, 575, 1280, 2, Color(0.65, 0.78, 0.78, 0.08))
-
-func _build_floor() -> void:
-	# O piso físico único é criado pela sala em main.gd (grupo room_geometry).
-	# Aqui ficam somente os detalhes visuais, evitando colisões duplicadas.
-	# Piso bem visível, com borda clara e blocos de pedra.
-	_rect(-20, FLOOR_TOP, 1320, 80, FLOOR_COLOR)
-	_rect(-20, FLOOR_TOP, 1320, 8, FLOOR_EDGE)
-	for x in range(0, 1280, 128):
-		_rect(float(x), FLOOR_TOP + 24, 2, 54, Color("#657482"))
-		_rect(float(x + 18), FLOOR_TOP + 18, 62, 3, Color("#596a77"))
-
-func _build_ruins() -> void:
-	# Colunas quebradas e arco distante, sem invadir a área de movimento.
-	_rect(70, 355, 34, 285, Color("#40515a"))
-	_rect(58, 345, 58, 18, Color("#708087"))
-	_rect(76, 405, 22, 12, Color("#89999a"))
-	_rect(1170, 390, 34, 250, Color("#40515a"))
-	_rect(1158, 380, 58, 18, Color("#708087"))
-	_rect(1176, 455, 22, 12, Color("#89999a"))
-	# Pilares quebrados ao longe.
-	_rect(430, 430, 18, 125, Color("#354a54"))
-	_rect(420, 420, 38, 12, Color("#62747a"))
-	_rect(850, 455, 20, 100, Color("#354a54"))
-	_rect(840, 445, 40, 12, Color("#62747a"))
-	# Pequenas luzes azuis nas ruínas.
-	for p in [Vector2(87, 470), Vector2(1187, 500), Vector2(438, 485), Vector2(860, 500)]:
-		var glow := Polygon2D.new()
-		glow.polygon = PackedVector2Array([Vector2(0,-7), Vector2(7,0), Vector2(0,7), Vector2(-7,0)])
-		glow.position = p
-		glow.color = Color("#72c8d0")
-		add_child(glow)
-
-func _build_ground_details() -> void:
-	# Pedras e rachaduras decorativas sobre o piso.
-	for i in range(14):
-		var x := 28.0 + float(i) * 91.0
-		_poly(PackedVector2Array([
-			Vector2(x, 661), Vector2(x + 18, 657),
-			Vector2(x + 34, 661), Vector2(x + 20, 665)
-		]), Color("#293b48"))
-	_rect(0, 718, 1280, 2, Color("#1b2934"))
+	for i in range(32):
+		var angle := TAU * float(i) / 32.0
+		points.append(center + Vector2(cos(angle) * radii.x, sin(angle) * radii.y))
+	draw_colored_polygon(points, tint)
