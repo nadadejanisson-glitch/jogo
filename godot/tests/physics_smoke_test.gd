@@ -34,6 +34,15 @@ func _run_physics_checks() -> void:
 		push_error("FALHA: cenário deve ficar atrás das plataformas e do jogador.")
 		quit(1)
 		return
+	var backdrop := game.get_node_or_null("ParallaxBackdrop")
+	if backdrop == null or backdrop.get_child_count() < 3:
+		push_error("FALHA: fundo não possui as três camadas de paralaxe.")
+		quit(1)
+		return
+	if backdrop.z_index >= scenery.z_index:
+		push_error("FALHA: paralaxe deve ficar atrás do cenário de primeiro plano.")
+		quit(1)
+		return
 	var floor_body: StaticBody2D = null
 	for ground in grounds:
 		if ground is StaticBody2D and (ground as StaticBody2D).position.y >= 640.0:
