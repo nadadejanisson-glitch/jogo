@@ -19,6 +19,7 @@ var status_label: Label
 var level_panel: PanelContainer
 
 func _ready() -> void:
+	_setup_input()
 	_build_arena()
 	_build_player()
 	_build_hud()
@@ -33,7 +34,7 @@ func _process(delta: float) -> void:
 	if spawn_clock >= maxf(0.45, 1.65 - elapsed * 0.008):
 		spawn_clock = 0.0
 		_spawn_enemy()
-	if attack_clock >= 0.72:
+	if attack_clock >= player.attack_rate:
 		attack_clock = 0.0
 		_auto_attack()
 	_update_hud()
@@ -164,3 +165,14 @@ func _choose_upgrade(kind: String) -> void:
 func _update_hud() -> void:
 	if is_instance_valid(status_label):
 		status_label.text = "SOBREVIVA  %02d:%02d    NÍVEL %d    XP %d/%d    INIMIGOS %d" % [int(elapsed)/60,int(elapsed)%60,level,xp,xp_goal,get_tree().get_nodes_in_group("survivor_enemies").size()]
+
+func _setup_input() -> void:
+	for action in ["move_left","move_right","move_up","move_down"]:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+	var bindings := {"move_left":[KEY_A,KEY_LEFT],"move_right":[KEY_D,KEY_RIGHT],"move_up":[KEY_W,KEY_UP],"move_down":[KEY_S,KEY_DOWN]}
+	for action in bindings:
+		for keycode in bindings[action]:
+			var event := InputEventKey.new()
+			event.physical_keycode = keycode
+			InputMap.action_add_event(action,event)
