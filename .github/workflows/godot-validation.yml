@@ -37,4 +37,4 @@ jobs:
         run: godot --headless --path godot --script res://tests/physics_smoke_test.gd
 
       - name: Start main scene headlessly
-        run: godot --headless --path godot --quit-after 15 res://Main.tscn
+        run: godot --headless --path godot --quit-after 15 res://survivor_main.tscn
