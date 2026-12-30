@@ -264,7 +264,7 @@ func activate_room(area_number: int) -> void:
 	for old in get_tree().get_nodes_in_group("room_geometry"):
 		if is_instance_valid(old):
 			old.queue_free()
-	_add_platform(Vector2(640, 680), Vector2(1280, 80), FLOOR_COLOR)
+	_add_platform(Vector2(640, 660), Vector2(1280, 120), FLOOR_COLOR)
 	for platform in room.get("platforms", []):
 		_add_platform(platform["position"], platform["size"], Color("#596b4d"))
 	# Cristais e gemas CC0 como coletas de ouro, sem alterar a física das plataformas.
@@ -283,7 +283,7 @@ func activate_room(area_number: int) -> void:
 		pickup.z_index = 6
 		add_child(pickup)
 	if is_instance_valid(player):
-		var entry: Vector2 = room.get("entry", Vector2(140, 610))
+		var entry: Vector2 = room.get("entry", Vector2(140, 590))
 		player.position = entry
 		player.set_safe_spawn_position(entry)
 
