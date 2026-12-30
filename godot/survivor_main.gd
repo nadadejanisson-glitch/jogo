@@ -215,16 +215,16 @@ func _show_class_selection() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	var descriptions := {"Mago":"Vida menor · disparos arcanos à distância","Tank":"Muita vida · impacto em área","Equilibrado":"Mobilidade alta · combate versátil"}
-	for class_name in ["Mago","Tank","Equilibrado"]:
+	for selected_class_name in ["Mago","Tank","Equilibrado"]:
 		var button := Button.new()
-		button.text = class_name + " — " + descriptions[class_name]
+		button.text = selected_class_name + " — " + descriptions[selected_class_name]
 		button.custom_minimum_size.y = 64
-		button.pressed.connect(_select_class.bind(class_name))
+		button.pressed.connect(_select_class.bind(selected_class_name))
 		column.add_child(button)
 
-func _select_class(class_name: String) -> void:
-	GameState.selected_class = class_name
-	player.configure_class(class_name)
+func _select_class(selected_class_name: String) -> void:
+	GameState.selected_class = selected_class_name
+	player.configure_class(selected_class_name)
 	GameState.save_game()
 	if is_instance_valid(level_panel):
 		level_panel.queue_free()
