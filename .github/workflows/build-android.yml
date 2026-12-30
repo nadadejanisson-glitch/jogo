@@ -3,7 +3,7 @@ name: Build Android APK (Godot 4.8)
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, rebuild-survivor]
     paths:
       - "godot/**"
       - ".github/workflows/build-android.yml"
