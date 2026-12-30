@@ -3,7 +3,7 @@ class_name LevelDesign
 
 const RegionCatalog = preload("res://region_data.gd")
 const VIEW_SIZE := Vector2i(1280, 720)
-const FLOOR_Y := 680.0
+const FLOOR_Y := 660.0
 
 # Cada Stage tem três Rooms jogáveis: entrada, travessia e arena.
 # A geometria é procedural por região/área, mas mantém pontos de salto alcançáveis.
@@ -63,10 +63,10 @@ static func get_room_definition(region_id: int, area_number: int) -> Dictionary:
 		"type":room_type,
 		"width":VIEW_SIZE.x,
 		"height":VIEW_SIZE.y,
-		"entry":Vector2(140, 610),
-		"exit":Vector2(1190, 610),
-		"spawn_left":Vector2(260, 570),
-		"spawn_right":Vector2(1040, 570),
+		"entry":Vector2(140, 590),
+		"exit":Vector2(1190, 590),
+		"spawn_left":Vector2(260, 550),
+		"spawn_right":Vector2(1040, 550),
 		"encounter":["horda_inicial","travessia_com_evento","miniboss"][area - 1],
 		"platforms":platforms,
 		"hazard_lanes":[Vector2(390, 624), Vector2(820, 624)],
