@@ -31,7 +31,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	hit_cooldown = maxf(0.0, hit_cooldown-delta)
 	if global_position.distance_to(player.global_position) < 34.0 and hit_cooldown <= 0.0:
-		player.health = maxi(0, player.health-damage)
+		if player.has_method("receive_damage"):
+			player.receive_damage(damage)
 		hit_cooldown = 0.85
 		if player.health <= 0:
 			get_tree().call_deferred("reload_current_scene")
