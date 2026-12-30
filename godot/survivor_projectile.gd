@@ -20,6 +20,12 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 func _physics_process(delta: float) -> void:
+	if speed <= 0.0:
+		for enemy in get_tree().get_nodes_in_group("survivor_enemies"):
+			if is_instance_valid(enemy) and global_position.distance_to(enemy.global_position) <= float(get_meta("area_radius", 0.0)):
+				enemy.take_damage(damage)
+		queue_free()
+		return
 	global_position += direction * speed * delta
 	lifetime -= delta
 	if lifetime <= 0.0:
