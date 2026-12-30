@@ -10,6 +10,8 @@ var middle_layer: Node2D
 var near_layer: Node2D
 var _base_positions: Dictionary = {}
 
+const RUINS_BACKGROUND: Texture2D = preload("res://assets/environment/fortaleza_ruinas_lunares.jpg")
+
 const PALETTES := {
 	1: [Color("#263d4b"), Color("#1c3540"), Color("#142b34")],
 	2: [Color("#344b4a"), Color("#263e3d"), Color("#1b302f")],
@@ -31,15 +33,25 @@ func configure(target: Node2D, selected_region: int) -> void:
 
 func _build_layers() -> void:
 	var palette: Array = PALETTES.get(region_id, PALETTES[1])
+	if region_id == 1:
+		var ruins := Sprite2D.new()
+		ruins.name = "FortalezaRuinasLunares"
+		ruins.texture = RUINS_BACKGROUND
+		ruins.position = Vector2(640, 360)
+		ruins.scale = Vector2(5.0, 5.0)
+		ruins.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		ruins.z_index = -2
+		add_child(ruins)
 	far_layer = Node2D.new()
 	middle_layer = Node2D.new()
 	near_layer = Node2D.new()
 	add_child(far_layer)
 	add_child(middle_layer)
 	add_child(near_layer)
-	_add_ridge(far_layer, palette[0], 0.12, 470.0, 115.0, 0)
-	_add_ridge(middle_layer, palette[1], 0.25, 555.0, 95.0, 1)
-	_add_ridge(near_layer, palette[2], 0.42, 635.0, 70.0, 2)
+	if region_id != 1:
+		_add_ridge(far_layer, palette[0], 0.12, 470.0, 115.0, 0)
+		_add_ridge(middle_layer, palette[1], 0.25, 555.0, 95.0, 1)
+		_add_ridge(near_layer, palette[2], 0.42, 635.0, 70.0, 2)
 	_base_positions[far_layer] = Vector2.ZERO
 	_base_positions[middle_layer] = Vector2.ZERO
 	_base_positions[near_layer] = Vector2.ZERO
