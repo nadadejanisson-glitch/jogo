@@ -17,6 +17,8 @@ var paused_for_level := false
 var hud: CanvasLayer
 var status_label: Label
 var level_panel: PanelContainer
+var health_label: Label
+var game_over := false
 
 func _ready() -> void:
 	_setup_input()
@@ -76,6 +78,11 @@ func _build_hud() -> void:
 	status_label.add_theme_font_size_override("font_size",22)
 	status_label.add_theme_color_override("font_color",Color("#f3f6ff"))
 	hud.add_child(status_label)
+	health_label = Label.new()
+	health_label.position = Vector2(24,52)
+	health_label.add_theme_font_size_override("font_size",20)
+	health_label.add_theme_color_override("font_color",Color("#ffb4b4"))
+	hud.add_child(health_label)
 	_update_hud()
 
 func _build_touch_controls() -> void:
@@ -118,8 +125,14 @@ func _auto_attack() -> void:
 		return
 	var shot := ProjectileScript.new()
 	shot.direction = (target.global_position - player.global_position).normalized()
-	shot.damage = 24 + level * 3
+	shot.damage = int((24 + level * 3) * player.damage_multiplier)
 	shot.global_position = player.global_position
+	if player.class_id == "Tank":
+		shot.direction = Vector2.ZERO
+		shot.speed = 0.0
+		shot.damage = int(48 * player.damage_multiplier)
+		shot.lifetime = 0.12
+		shot.set_meta("area_radius", 125.0)
 	add_child(shot)
 
 func collect_xp(value: int) -> void:
@@ -144,7 +157,7 @@ func _show_level_choices() -> void:
 	title.text = "NÍVEL %d — ESCOLHA UMA MELHORIA" % level
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	var choices := [{"name":"Poder arcano","desc":"+25% de dano","kind":"damage"},{"name":"Passos velozes","desc":"+15% de velocidade","kind":"speed"},{"name":"Disparo rápido","desc":"Ataque automático mais frequente","kind":"rate"}]
+	var choices := [{"name":"Poder arcano","desc":"+25% de dano","kind":"damage"},{"name":"Passos velozes","desc":"+15% de velocidade","kind":"speed"},{"name":"Disparo rápido","desc":"Ataque automático mais frequente","kind":"rate"},{"name":"Vitalidade","desc":"+20 de vida máxima e cura","kind":"health"}]
 	choices.shuffle()
 	for choice in choices:
 		var button := Button.new()
@@ -158,13 +171,18 @@ func _choose_upgrade(kind: String) -> void:
 		"damage": player.damage_multiplier *= 1.25
 		"speed": player.move_speed *= 1.15
 		"rate": player.attack_rate *= 0.85
+		"health":
+			player.max_health += 20
+			player.health = mini(player.max_health,player.health+35)
 	if is_instance_valid(level_panel):
 		level_panel.queue_free()
 	paused_for_level = false
 
 func _update_hud() -> void:
 	if is_instance_valid(status_label):
-		status_label.text = "SOBREVIVA  %02d:%02d    NÍVEL %d    XP %d/%d    INIMIGOS %d" % [int(elapsed)/60,int(elapsed)%60,level,xp,xp_goal,get_tree().get_nodes_in_group("survivor_enemies").size()]
+		status_label.text = "%s  |  %02d:%02d  |  NÍVEL %d  |  XP %d/%d  |  INIMIGOS %d" % [player.class_id.to_upper(),int(elapsed)/60,int(elapsed)%60,level,xp,xp_goal,get_tree().get_nodes_in_group("survivor_enemies").size()]
+	if is_instance_valid(health_label):
+		health_label.text = "VIDA %d / %d" % [player.health,player.max_health]
 
 func _setup_input() -> void:
 	for action in ["move_left","move_right","move_up","move_down"]:
