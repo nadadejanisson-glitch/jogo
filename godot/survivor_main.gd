@@ -19,6 +19,8 @@ var status_label: Label
 var level_panel: PanelContainer
 var health_label: Label
 var game_over := false
+var weapon_level := 1
+var pickup_radius := 130.0
 
 func _ready() -> void:
 	_setup_input()
@@ -26,6 +28,7 @@ func _ready() -> void:
 	_build_player()
 	_build_hud()
 	_build_touch_controls()
+	_show_class_selection()
 
 func _process(delta: float) -> void:
 	if paused_for_level:
@@ -113,7 +116,7 @@ func _spawn_enemy() -> void:
 
 func _auto_attack() -> void:
 	var target: Node2D
-	var best := 560.0
+	var best := 600.0
 	for candidate in get_tree().get_nodes_in_group("survivor_enemies"):
 		if not is_instance_valid(candidate):
 			continue
@@ -125,7 +128,7 @@ func _auto_attack() -> void:
 		return
 	var shot := ProjectileScript.new()
 	shot.direction = (target.global_position - player.global_position).normalized()
-	shot.damage = int((24 + level * 3) * player.damage_multiplier)
+	shot.damage = int((24 + level * 3 + weapon_level * 4) * player.damage_multiplier)
 	shot.global_position = player.global_position
 	if player.class_id == "Tank":
 		shot.direction = Vector2.ZERO
@@ -157,7 +160,7 @@ func _show_level_choices() -> void:
 	title.text = "NÍVEL %d — ESCOLHA UMA MELHORIA" % level
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	var choices := [{"name":"Poder arcano","desc":"+25% de dano","kind":"damage"},{"name":"Passos velozes","desc":"+15% de velocidade","kind":"speed"},{"name":"Disparo rápido","desc":"Ataque automático mais frequente","kind":"rate"},{"name":"Vitalidade","desc":"+20 de vida máxima e cura","kind":"health"}]
+	var choices := [{"name":"Poder arcano","desc":"+25% de dano","kind":"damage"},{"name":"Passos velozes","desc":"+15% de velocidade","kind":"speed"},{"name":"Disparo rápido","desc":"Ataque automático mais frequente","kind":"rate"},{"name":"Vitalidade","desc":"+20 de vida máxima e cura","kind":"health"},{"name":"Arma aprimorada","desc":"+1 nível de arma e +4 de dano","kind":"weapon"},{"name":"Ímã de cristais","desc":"Atrai cristais de mais longe","kind":"magnet"}]
 	choices.shuffle()
 	for choice in choices:
 		var button := Button.new()
@@ -174,6 +177,8 @@ func _choose_upgrade(kind: String) -> void:
 		"health":
 			player.max_health += 20
 			player.health = mini(player.max_health,player.health+35)
+		"weapon": weapon_level = mini(weapon_level+1,10)
+		"magnet": pickup_radius += 80.0
 	if is_instance_valid(level_panel):
 		level_panel.queue_free()
 	paused_for_level = false
@@ -194,3 +199,33 @@ func _setup_input() -> void:
 			var event := InputEventKey.new()
 			event.physical_keycode = keycode
 			InputMap.action_add_event(action,event)
+
+func _show_class_selection() -> void:
+	paused_for_level = true
+	var panel := PanelContainer.new()
+	panel.position = Vector2(390,185)
+	panel.custom_minimum_size = Vector2(500,350)
+	hud.add_child(panel)
+	level_panel = panel
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation",16)
+	panel.add_child(column)
+	var title := Label.new()
+	title.text = "GUERREIRO DA ESPADA AZUL — ESCOLHA SUA CLASSE"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var descriptions := {"Mago":"Vida menor · disparos arcanos à distância","Tank":"Muita vida · impacto em área","Equilibrado":"Mobilidade alta · combate versátil"}
+	for class_name in ["Mago","Tank","Equilibrado"]:
+		var button := Button.new()
+		button.text = class_name + " — " + descriptions[class_name]
+		button.custom_minimum_size.y = 64
+		button.pressed.connect(_select_class.bind(class_name))
+		column.add_child(button)
+
+func _select_class(class_name: String) -> void:
+	GameState.selected_class = class_name
+	player.configure_class(class_name)
+	GameState.save_game()
+	if is_instance_valid(level_panel):
+		level_panel.queue_free()
+	paused_for_level = false
