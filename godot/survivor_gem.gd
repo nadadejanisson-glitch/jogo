@@ -20,7 +20,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	age += delta
 	var player := get_tree().get_first_node_in_group("player")
-	if is_instance_valid(player) and global_position.distance_to(player.global_position) < 130.0:
+	if is_instance_valid(player) and global_position.distance_to(player.global_position) < float(get_tree().current_scene.get("pickup_radius")):
 		global_position = global_position.move_toward(player.global_position, 360.0*delta)
 	if age > 45.0:
 		queue_free()
